@@ -47,7 +47,8 @@ async function useJob(id) {
 // その職種で出す確認問題の番号。0・1… 共通、g0… 看護の問題のかわり、ph0… その職種の問題
 const WK = () => Object.keys(BT).filter(k => k[1] === '.' && k[0] === 'w'), QI = t => QX[t] ||= (() => { const no = J.g === 'n' ? [] : [...KEEP[JI]?.split(' ').includes(t) ? [] : NQ[t] || [], ...J.g === 'd' ? [] : NQ2[t] || []], cut = no.length === G(t).qs.length; return [...G(t).qs.map((_, i) => i).filter(i => !no.includes(i)), ...(cut && GQ[t] || []).map((_, i) => 'g' + i), ...(JB.Q[t] || []).map((_, i) => JI + i)]; })();
 const pgrid = () => PL[JI] ? `<h3>部位でえらぶ</h3><div class="orgs">${ORGANS.filter(o => PL[JI][o.id]).map(o => { const l = PL[JI][o.id], n = l.filter(i => S.a['x-' + i]?.ok).length; return `<a href="#kq-${o.id}"><b>${o.name}</b><span>${n}/${l.length}</span></a>`; }).join('')}</div>` : '';   // 部位ごとの過去問（医師は練習問題）
-const kq = (k, n) => { const l = PL[JI]?.[k]; if (!l) return ''; const p = l.filter(i => XM.get(i)?.past).length; return `<a class="btn two kq" href="#kq-${k}">${n}の${p ? '過去問' : '練習問題'}（${J.s || J.n}・${l.length}問）</a>`; };   // その部位の過去問
+const kqn = l => { const p = l.filter(i => XM.get(i)?.past).length; return p === l.length ? '過去問' : p ? '国試の問題' : '練習問題'; };   // 過去問と練習問題がまざる時は「国試の問題」
+const kq = (k, n) => { const l = PL[JI]?.[k]; if (!l) return ''; return `<a class="btn two kq" href="#kq-${k}">${n}の${kqn(l)}（${J.s || J.n}・${l.length}問）</a>`; };   // その部位の過去問
 const careL = l => `<ul class="care">${l.map(c => `<li><b>${rich(c[0])}</b><p><em>なぜ？</em>${rich(c[1])}</p></li>`).join('')}</ul>`;
 const jq = q => ({ ...q, job: 1 }), FN = f => f === 'care' ? J.care : FIELDS[f], careOf = t => JC ? JC.CARE[t] : { c: TOPICS[t].care, p: TOPICS[t].points }, altOf = k => ALT[J.g]?.[k], subOf = (k, o) => J.g !== 'n' && SUB[k] || o.sub, stepsOf = (k, o) => JC ? [...(altOf(k)?.st(o) || o.st).filter(s => s[0] !== 'n'), ['j', ...JC.SIDE[k]]] : o.st;
 const py = () => PSETS[S.py] ? S.py : PYS[0], PY = () => PAST.filter(q => q.past === py()), ids = l => l.map(q => ['x', q.id]), XALL = () => ids([...EX, ...PAST]);   // PY: いま選んでいる回の問題。記録の名前は x-<番号>
@@ -406,7 +407,7 @@ function route() {
   const take = (n, l) => [...l].sort(() => Math.random() - .5).slice(0, n);
   if (!S.job || k === 'job') V.job();
   else if (h === 'w') V.why(); else if (k === 'w' && JB.W.some(w => w.id === id)) V.theme(id);
-  else if (k === 'kq' && PL[JI]?.[id]) V.quiz(h, `${O[id]?.name || G(id).t}の${PAST.length ? '過去問' : '練習問題'}`, quiz?.name === h && !quiz.end ? [] : fresh(per(), PL[JI][id].map(i => XM.get(i)).filter(Boolean)), /^#[px](-|$)/.test(came) ? came : O[id] ? '#o-' + id : pageOf(id));
+  else if (k === 'kq' && PL[JI]?.[id]) V.quiz(h, `${O[id]?.name || G(id).t}の${kqn(PL[JI][id])}`, quiz?.name === h && !quiz.end ? [] : fresh(per(), PL[JI][id].map(i => XM.get(i)).filter(Boolean)), /^#[px](-|$)/.test(came) ? came : O[id] ? '#o-' + id : pageOf(id));
   else if (k === 'o' && O[r[0]]) V.organ(r[0], r[1]);
   else if (k === 't' && TOPICS[id]) V.topic(id);
   else if (k === 'qo' && O[id]) V.quiz(h, O[id].name, qsOf(every(O[id])), '#o-' + id);
