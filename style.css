@@ -35,10 +35,10 @@ svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-lin
 #top h1{white-space:nowrap;font-size:23px;line-height:1.1;letter-spacing:.01em}
 #exam{pointer-events:auto;display:flex;align-items:center;min-height:44px;font:700 14px/1.2 var(--fh);color:var(--teal)}#exam b{font-size:21px;color:var(--red);margin:0 1px 0 5px}
 #hint{position:absolute;top:calc(var(--t) + 52px);left:14px;right:14px;font-size:13px;color:var(--sub)}
-#tools{position:absolute;left:0;right:0;bottom:calc(var(--b) + 68px);display:flex;justify-content:center;gap:8px;pointer-events:none}
+#tools{position:absolute;left:0;right:0;bottom:calc(var(--b) + 68px);display:flex;justify-content:center;gap:clamp(4px,1.8vw,8px);pointer-events:none}
 #tools>*{pointer-events:auto}
-.seg{display:flex;background:var(--pill);border-radius:22px;padding:3px}.seg button{min-height:38px;padding:0 17px;border-radius:19px;font-size:14px;color:var(--sub);white-space:nowrap}#tools .seg button{padding:0 clamp(8px,2.9vw,17px)}.seg button[aria-pressed=true]{background:var(--teal);color:var(--paper)}
-#turn{background:var(--pill);border-radius:22px;padding:0 16px;font-size:14px;min-height:44px}
+.seg{display:flex;background:var(--pill);border-radius:22px;padding:3px}.seg button{min-height:38px;padding:0 17px;border-radius:19px;font-size:14px;color:var(--sub);white-space:nowrap}#tools .seg button{padding:0 clamp(6px,2.2vw,17px);min-width:36px}.seg button[aria-pressed=true]{background:var(--teal);color:var(--paper)}
+#turn{background:var(--pill);border-radius:22px;white-space:nowrap;padding:0 clamp(9px,3.4vw,16px);font-size:14px;min-height:44px}
 #load{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:12px;text-align:center;font-size:15px;transition:opacity .5s}#load div{width:200px;height:8px;border-radius:4px;background:var(--pill);overflow:hidden}#load i{display:block;height:100%;width:4%;background:var(--red);border-radius:4px;transition:width .2s}#load small{font-size:13px;color:var(--sub)}#load.off{opacity:0;pointer-events:none}
 #app:not(.home) :is(#labels,#lines,#top,#hint,#tools){opacity:0;visibility:hidden}
 #labels,#lines,#top,#hint,#tools{transition:opacity .25s}
@@ -228,3 +228,5 @@ h4{margin:14px 0 7px;font:700 calc(15px*var(--fs))/1.4 var(--fh)}
 .set.col{display:block}.set.col .seg{margin:10px 0 4px;border-radius:26px}.set.col .seg button{flex:1;min-height:48px;padding:0 4px;border-radius:23px;font-size:calc(15.5px*var(--fs))}#font [data-v="0"]{font-family:"ZMaru",sans-serif}#font [data-v="1"]{font-family:"SUDG",sans-serif}#font [data-v="2"]{font-family:"SKLE",sans-serif}#font [data-v="3"]{font-family:"SUDM",serif}
 /* 教科書の形は線が細いので、見出しとボタンを少し太くする */
 [data-font="2"]{font-synthesis:none}[data-font="2"] :is(h1,h2,h3,b,strong,.m,.btn,button,nav,.ov span){-webkit-text-stroke:.45px currentColor}[data-font="2"] .words button span{-webkit-text-stroke:0}
+
+.lgd{display:flex;align-items:center;gap:7px;margin:8px 0 0;font-size:calc(13.5px*var(--fs));line-height:1.45;color:var(--sub)}.lgd i{flex:none;width:14px;height:14px;border-radius:50%;background:#a678ea}

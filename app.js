@@ -3,6 +3,7 @@ import { DRUGS, TERMS, PLUS, KIND, CATS, DGRP, MORE } from './drugs.js';
 import { BASIC, LINK, TFIG, ABOUT } from './basic.js';
 import { KINDS as MOVE } from './move.js';
 import { LAYERS } from './layer.js';
+import { NERVES } from './nerve.js';
 import { EXAM, CASES, FIELDS } from './exam.js';
 import { JOBS, GROUPS } from './jobs.js';
 import { QF, OF } from './qfig.js';
@@ -22,12 +23,12 @@ const rich = s => esc(s).replace(/\{([^}|]+)(?:\|([^}]+))?\}/g, (_, a, b) => `<b
 const plain = s => s.replace(/\{([^}|]+)(?:\|[^}]+)?\}/g, '$1');
 // 臓器ごとの3つの分け方。解剖学・生理学の問題の名前は「heart.a」「heart.f」
 const SEC = { a: ['解剖学', 'つくり'], f: ['生理学', 'はたらき'], p: ['病理学', '病気のなぜ'] }, BT = Object.fromEntries(ORGANS.flatMap(o => ['a', 'f'].map(k => [`${o.id}.${k}`, { t: `${o.name}の${SEC[k][0]}`, qs: BASIC[o.id][k].qs }]))), G = t => TOPICS[t] || BT[t];
-// 筋肉（m.名前）・骨（b.名前）・血管（v.名前）・皮膚（s.名前）。問題の名前も、同じ形にする
-const KINDS = { ...MOVE, ...LAYERS }, KL = { m: 'muscle', b: 'bone', v: 'vessel', s: 'skin' }, IT = Object.fromEntries(Object.entries(KINDS).flatMap(([k, [, l]]) => l.map(o => [`${k}.${o.id}`, o]))), TAG = { a: '解剖学', f: '生理学', p: '病理学', n: '看護', j: '' }; for (const k in IT) BT[k] = { t: IT[k].n, qs: IT[k].qs };
+// 筋肉（m.名前）・骨（b.名前）・血管（v.名前）・神経（n.名前）・皮膚（s.名前）。問題の名前も、同じ形にする
+const KINDS = { ...MOVE, v: LAYERS.v, ...NERVES, s: LAYERS.s }, KL = { m: 'muscle', b: 'bone', v: 'vessel', n: 'nerve', s: 'skin' }, IT = Object.fromEntries(Object.entries(KINDS).flatMap(([k, [, l]]) => l.map(o => [`${k}.${o.id}`, o]))), TAG = { a: '解剖学', f: '生理学', p: '病理学', n: '看護', j: '' }; for (const k in IT) BT[k] = { t: IT[k].n, qs: IT[k].qs };
 const parts = (o, k) => k === 'p' ? o.topics : [`${o.id}.${k}`], every = o => ['a', 'f', 'p'].flatMap(k => parts(o, k));
 const topicOrgan = { ...Object.fromEntries(ORGANS.flatMap(o => every(o).map(t => [t, o.id]))), ...Object.fromEntries(Object.keys(IT).map(k => [k, k])) }, pageOf = t => t[1] === '.' && t[0] === 'w' ? '#w-' + t.slice(2) : TOPICS[t] ? '#t-' + t : (IT[t] ? '#' : '#o-') + t.replace('.', '-');
 const hrefOf = k => IT[k] ? pageOf(k) : '#o-' + k;
-const GRP = { w: ['「なぜ」', ''], ...SEC, m: ['筋肉', '19の筋肉'], b: ['骨格', '17の骨'], v: ['血管の名前', '20の血管'], s: ['皮膚', '16の場所'] }, inG = k => k === 'w' ? WK() : KINDS[k] ? Object.keys(IT).filter(t => t[0] === k) : ORGANS.flatMap(o => parts(o, k));
+const GRP = { w: ['「なぜ」', ''], ...SEC, m: ['筋肉', '19の筋肉'], b: ['骨格', '17の骨'], v: ['血管の名前', '20の血管'], n: ['神経の名前', '18の神経'], s: ['皮膚', '16の場所'] }, inG = k => k === 'w' ? WK() : KINDS[k] ? Object.keys(IT).filter(t => t[0] === k) : ORGANS.flatMap(o => parts(o, k));
 const wide = matchMedia('(min-width:900px)');
 
 /* ---------- 記録（この端末の中だけに保存） ---------- */
@@ -73,11 +74,11 @@ function badge() { const n = due().length; $('#due').textContent = n || ''; }
 /* ---------- 3Dの人体 ---------- */
 let B = null, native = null, spots = null;
 const L = $('#labels'), SV = $('#lines');
-// 人体の表示（内臓・筋肉・骨・血管・皮膚）に合わせて、名前を入れかえる
-let lay = 'organ', backNow = false, NOW = []; const LAYER = { organ: ['内臓', '部位を選ぶと、つくり・はたらき・病気が開きます'], muscle: ['筋肉', '筋肉を選ぶと、場所・動き・病気が開きます'], bone: ['骨', '骨を選ぶと、名前・はたらき・病気が開きます'], vessel: ['血管', '血管を選ぶと、道すじ・はたらき・病気が開きます'], skin: ['皮膚', '場所を選ぶと、つくり・はたらき・病気が開きます'] };
+// 人体の表示（内臓・筋肉・骨・血管・神経・皮膚）に合わせて、名前を入れかえる
+let lay = 'organ', backNow = false, NOW = []; const LAYER = { organ: ['内臓', '部位を選ぶと、つくり・はたらき・病気が開きます'], muscle: ['筋肉', '筋肉を選ぶと、場所・動き・病気が開きます'], bone: ['骨', '骨を選ぶと、名前・はたらき・病気が開きます'], vessel: ['血管', '血管を選ぶと、道すじ・はたらき・病気が開きます'], nerve: ['神経', '神経を選ぶと、道すじ・はたらき・病気が開きます'], skin: ['皮膚', '場所を選ぶと、つくり・はたらき・病気が開きます'] };
 const LIST = { organ: ORGANS.map(o => ({ key: o.id, name: o.name, side: o.side, qs: every(o), sub: o.topics.map(t => TOPICS[t].t).join('、') })), ...Object.fromEntries(Object.entries(KL).map(([k, l]) => [l, Object.entries(IT).filter(([t]) => t[0] === k).map(([key, o]) => ({ key, name: o.l || o.n, full: o.n, side: o.s, back: !!o.back, qs: [key], get sub() { return subOf(key, o); } }))])) };
 function names() { NOW = LIST[lay].filter(o => lay === 'organ' || o.back === backNow); L.dataset.l = lay; L.innerHTML = NOW.map(o => `<button class="${o.side}" data-o="${o.key}"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.500"/><circle cx="10" cy="10" r="7.500" pathLength="100"/></svg>${o.name}</button>`).join(''); SV.innerHTML = NOW.map(() => '<g><path/><circle r="3.500"/></g>').join(''); spots = null; rings(); if (B) { if (mode === 'home') place(); } else if (L.classList.contains('plain')) plainLabels(); }
-const each = {}, getEach = p => each[p] ||= figs().then(f => f.pack(p)).then(G => bodyReady.then(() => { B?.each(Object.fromEntries(Object.entries(IT).filter(([k]) => packOf[k[0]] === p)), G); if (focused && IT[focused]) view(focused); })).catch(e => { console.error(e); delete each[p]; }), packOf = { m: 'move', b: 'move', v: 'lay', s: 'lay' };
+const each = {}, getEach = p => each[p] ||= figs().then(f => Promise.all((p === 'nrv' ? ['nrv', 'sen'] : [p]).map(f.pack)).then(l => l[0])).then(G => bodyReady.then(() => { B?.each(Object.fromEntries(Object.entries(IT).filter(([k]) => packOf[k[0]] === p)), G); if (focused && IT[focused]) view(focused); })).catch(e => { console.error(e); delete each[p]; }), packOf = { m: 'move', b: 'move', v: 'lay', n: 'nrv', s: 'lay' };
 function setLayer(l) { const ch = l !== lay; lay = l; B?.layer(l); document.querySelectorAll('#tools [data-l]').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === l)); $('#hint').textContent = LAYER[l][1]; if (l !== 'organ') getEach(packOf[l[0]]); if (ch) names(); }
 function rings() { NOW.forEach((o, i) => { const [a, n] = done(o.qs), c = L.children[i].querySelectorAll('circle')[1]; c.style.strokeDasharray = `${a / n * 100} 100`; c.style.display = a ? '' : 'none'; L.children[i].setAttribute('aria-label', `${o.full || o.name} ${n}問中${a}問 正解ずみ`); }); }
 function place() {                                   // ラベルを左右に並べる
@@ -125,7 +126,7 @@ const V = {
   },
   home() {
     grown = false; const n = due().length, nk = [...new Set([...(lay === JB.lay ? JB.first.map(f => f[0]) : []), ...(lay === 'organ' ? Object.keys(TOPICS) : LIST[lay].map(o => o.key))])].find(t => !S.read[t]), next = nk && [pageOf(nk), G(nk).t];
-    screen('home', '', 'home', `<h2 class="big1">${{ organ: 'どこが気になる？', muscle: 'どの筋肉を見る？', bone: 'どの骨を見る？', vessel: 'どの血管を見る？', skin: '皮膚の、どこを見る？' }[lay]}</h2><p class="lead">${{ organ: '部位を選ぶと、解剖学（つくり）・生理学（はたらき）・病理学（病気のなぜ）の順に学べます。', muscle: 'どこにあって、縮むとどう動くか。力が入らないと何が起こるかまで学べます。', bone: '部分の名前と、はたらき。折れたときに何が起こるかまで学べます。', vessel: 'どこを通って、どこへ行くか。つまると何が起こるかまで学べます。', skin: '見て、さわって、何が分かるか。病気と、皮膚の守り方まで学べます。' }[lay]}最後の1段は、${J.n}の仕事とのつながりです。</p>
+    screen('home', '', 'home', `<h2 class="big1">${{ organ: 'どこが気になる？', muscle: 'どの筋肉を見る？', bone: 'どの骨を見る？', vessel: 'どの血管を見る？', nerve: 'どの神経を見る？', skin: '皮膚の、どこを見る？' }[lay]}</h2><p class="lead">${{ organ: '部位を選ぶと、解剖学（つくり）・生理学（はたらき）・病理学（病気のなぜ）の順に学べます。', muscle: 'どこにあって、縮むとどう動くか。力が入らないと何が起こるかまで学べます。', bone: '部分の名前と、はたらき。折れたときに何が起こるかまで学べます。', vessel: 'どこを通って、どこへ行くか。つまると何が起こるかまで学べます。', nerve: 'どこを通って、何を動かし、どこを感じるか。傷つくと何が起こるかまで学べます。', skin: '見て、さわって、何が分かるか。病気と、皮膚の守り方まで学べます。' }[lay]}最後の1段は、${J.n}の仕事とのつながりです。</p>
       <div style="margin:18px 0 24px">${n ? `<a class="btn" href="#q-review">きょうの復習 ${n}問</a>` : next ? `<a class="btn" href="${next[0]}">${esc(next[1])}を学ぶ</a>` : `<a class="btn" href="#q-all">${per()}問まとめて解く</a>`}</div>
       <div class="list ${lay === 'organ' ? '' : 'two'}">${LIST[lay].map(o => { const [a, m] = done(o.qs); return `<a href="${hrefOf(o.key)}"><b>${o.full || o.name}</b><span>${o.sub}</span><em>${a}/${m}</em></a>`; }).join('')}</div>`);
     rings(); view(null); if (B) { if (!spots) place(); setTimeout(lines, 0); }
@@ -143,10 +144,10 @@ const V = {
       <div class="chk"><p>${o.name}の${SEC[k][0]}${dots(me)}</p><a class="btn" href="#q-${me}">確認問題 ${QI(me).length}問</a>${kq(id, o.name)}</div><a class="nxt" href="#o-${id}-${nx[0]}"><small>${nx[1]}</small><b>${nx[2]}</b></a>`);
     steps(sts.map(s => [id, s[0]]), () => { if (!S.read[me]) { S.read[me] = 1; save(); } });
   },
-  item(k, id) {                                      // 筋肉・骨・血管・皮膚の画面
+  item(k, id) {                                      // 筋肉・骨・血管・神経・皮膚の画面
     const key = `${k}.${id}`, o = IT[key], [kn, all] = KINDS[k], at = all.indexOf(o), nx = all[(at + 1) % all.length], sts = stepsOf(key, o); setLayer(KL[k]); if (backNow !== !!o.back) { backNow = !!o.back; names(); }
-    screen('organ', kn, 'home', `<h2 class="big1">${o.n}</h2><p class="yomi">${esc(o.y)}</p><p class="qsub">${esc(subOf(key, o))}</p>
-      <section class="xp os"><ol>${sts.map((s, i) => `<li class="step" role="button" tabindex="0" data-s="${i}"><i>${i + 1}</i><div><small class="tg ${s[0]}">${TAG[s[0]]}</small><b>${rich(s[2])}</b><p>${rich(s[3])}</p></div></li>`).join('')}</ol>${chart(['tbl', 'まとめ', [[{ b: '部分', m: 'つく所・神経', v: '項目', s: '項目' }[k], o.n], ...(altOf(key)?.g || o.g)]])}</section>
+    screen('organ', kn, 'home', `<h2 class="big1">${o.n}</h2><p class="yomi">${esc(o.y)}</p><p class="qsub">${esc(subOf(key, o))}</p>${o.area?.length ? '<p class="lgd"><i></i>むらさき＝傷つくと、しびれる所</p>' : ''}
+      <section class="xp os"><ol>${sts.map((s, i) => `<li class="step" role="button" tabindex="0" data-s="${i}"><i>${i + 1}</i><div><small class="tg ${s[0]}">${TAG[s[0]]}</small><b>${rich(s[2])}</b><p>${rich(s[3])}</p></div></li>`).join('')}</ol>${chart(['tbl', 'まとめ', [[{ b: '部分', m: 'つく所・神経', v: '項目', n: '項目', s: '項目' }[k], o.n], ...(altOf(key)?.g || o.g)]])}</section>
       <div class="chk"><p>${o.n}${dots(key)}</p><a class="btn" href="#q-${key}">確認問題 ${QI(key).length}問</a>${kq(key, o.n)}</div><a class="nxt" href="#${k}-${nx.id}"><small>次の${kn}</small><b>${nx.n}</b></a>`);
     steps(sts.map(s => [key, s[1] || null]), () => { if (!S.read[key]) { S.read[key] = 1; save(); } });
   },
@@ -256,7 +257,7 @@ const V = {
       <h3 id="privacy">プライバシー</h3><ul class="note"><li>個人の情報は、集めていません。名前やメールアドレスの登録も、いりません。</li><li>解いた問題・読んだ印・設定は、この端末の中だけに保存します。作った人にも、ほかの会社にも送りません。${native ? '端末のバックアップには、含まれることがあります。' : ''}</li><li>広告や、使い方を調べる仕組みは入っていません。</li>${native ? '<li>復習のお知らせは、端末の中だけで動きます。上の「復習のお知らせ」で、いつでも止められます。</li>' : ''}<li>記録は、上の「学習の記録を消す」で消せます。${native ? 'アプリを消すと、記録もすべて消えます。' : ''}</li><li>メールで問い合わせたときの、メールアドレスと内容は、返事のためだけに使います。</li></ul>
       <h3>お問い合わせ</h3><p class="note">まちがいや、使いにくい所に気づいたら教えてください。問題の番号や、開いていた画面の名前があると助かります。<br>メール：<a href="mailto:studio.tm.apps.jp@gmail.com">studio.tm.apps.jp@gmail.com</a><br>作った人：.tm　版：1.0</p>
       <h3>参考にした資料</h3><ul class="note">${SOURCES.map(s => `<li><a href="${esc(encodeURI(s[1]))}" target="_blank" rel="noopener">${esc(s[0])}</a></li>`).join('')}</ul>
-      <h3>使っている素材</h3><ul class="note"><li>人体の3Dデータ：<a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/" target="_blank" rel="noopener">BodyParts3D</a>, © The Database Center for Life Science licensed under <a href="https://creativecommons.org/licenses/by/4.0/deed.ja" target="_blank" rel="noopener">CC Attribution 4.0 International</a>。形を軽くし、色と質感をつけ、皮膚の表面を整えました。手足・首・お腹の細かい血管は、BodyParts3D 4.0の形を、この体の骨と筋肉に合わせて動かし、なめらかにしました。甲状腺と、首の一部・顔の血管は、位置を合わせて作り足したものです。</li><li>人物の3Dデータ：<a href="https://static.makehumancommunity.org/" target="_blank" rel="noopener">MakeHuman</a>（CC0）をもとに、服・髪・肌を作り足しました。実在の人物ではありません。</li><li>血管・細胞・肺胞・糸球体などの細かい図は、このアプリのために作った模式図です。大きさの比や数、色は、見やすいように変えています。</li><li>three.js（MIT License）、Zen Maru Gothic・BIZ UDPGothic・BIZ UDPMincho・Klee One（SIL Open Font License 1.1）</li></ul>`);
+      <h3>使っている素材</h3><ul class="note"><li>人体の3Dデータ：<a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/" target="_blank" rel="noopener">BodyParts3D</a>, © The Database Center for Life Science licensed under <a href="https://creativecommons.org/licenses/by/4.0/deed.ja" target="_blank" rel="noopener">CC Attribution 4.0 International</a>。形を軽くし、色と質感をつけ、皮膚の表面を整えました。手足・首・お腹の細かい血管は、BodyParts3D 4.0の形を、この体の骨と筋肉に合わせて動かし、なめらかにしました。甲状腺と、首の一部・顔の血管は、位置を合わせて作り足したものです。神経は、脳と視神経のほかは元のデータにないので、骨・筋肉・血管の位置に合わせて作り足しました。細かい枝分かれは省いています。通り道や感覚の範囲には、人によるちがいがあります。</li><li>人物の3Dデータ：<a href="https://static.makehumancommunity.org/" target="_blank" rel="noopener">MakeHuman</a>（CC0）をもとに、服・髪・肌を作り足しました。実在の人物ではありません。</li><li>血管・細胞・肺胞・糸球体などの細かい図は、このアプリのために作った模式図です。大きさの比や数、色は、見やすいように変えています。</li><li>three.js（MIT License）、Zen Maru Gothic・BIZ UDPGothic・BIZ UDPMincho・Klee One（SIL Open Font License 1.1）</li></ul>`);
     body.scrollTop = top;
     const pick = (id, f) => { const e = $('#' + id); if (e) e.onclick = async q => { const b = q.target.closest('button'); if (!b) return; await f(b.dataset.v === '' ? '' : +b.dataset.v); save(); size(); days(); V.setting(1); $(`#${id} [aria-pressed=true]`)?.focus({ preventScroll: true }); }; };
     pick('nocd', v => { S.nocd = v; }); pick('per', v => { S.per = v; quiz = null; }); pick('size', v => { S.size = v; }); pick('font', v => { S.font = v; }); pick('calm3', v => { S.calm = v; F?.then(f => f.calm(v)); }); pick('quiet', v => { S.quiet = v; });
@@ -380,7 +381,7 @@ function result() {
 
 /* ---------- 用語の小窓（3Dの図つき） ---------- */
 let F = null, bodyOK, wordNow = '';
-const bodyReady = new Promise(r => bodyOK = r), figs = () => F ||= Promise.all([import('./fig.js'), import('./figs.js'), import('./figs2.js'), import('./figs3.js'), import('./figs4.js'), import('./figs5.js'), import('./figs6.js'), import('./figs7.js'), import('./figs8.js'), import('./figs9.js'), import('./figs10.js'), import('./figs11.js')]).then(([f, s, x, p, q, r, a, m, v, w, d, e]) => { f.calm(S.calm); const FIGS = { ...s.FIGS, ...x.XFIGS, ...p.PFIGS, ...q.QFIGS, ...r.RFIGS, ...a.AFIGS, ...m.MFIGS, ...v.VFIGS, ...w.SFIGS, ...d.DFIGS, ...e.EFIGS }; for (const k in WFIG) FIGS[k] ??= FIGS[WFIG[k]]; return { ...f, FIGS }; });
+const bodyReady = new Promise(r => bodyOK = r), figs = () => F ||= Promise.all([import('./fig.js'), import('./figs.js'), import('./figs2.js'), import('./figs3.js'), import('./figs4.js'), import('./figs5.js'), import('./figs6.js'), import('./figs7.js'), import('./figs8.js'), import('./figs9.js'), import('./figs10.js'), import('./figs11.js'), import('./figs12.js')]).then(([f, s, x, p, q, r, a, m, v, w, d, e, n]) => { f.calm(S.calm); const FIGS = { ...s.FIGS, ...x.XFIGS, ...p.PFIGS, ...q.QFIGS, ...r.RFIGS, ...a.AFIGS, ...m.MFIGS, ...v.VFIGS, ...w.SFIGS, ...d.DFIGS, ...e.EFIGS, ...n.NFIGS }; for (const k in WFIG) FIGS[k] ??= FIGS[WFIG[k]]; return { ...f, FIGS }; });
 function word(k) {
   const me = k; k = AL.get(k) || k; const w = W.get(k); if (!w) return; wordNow = k; const d = DG[k]; const ts = Object.entries(TOPICS).filter(([id, T]) => location.hash !== '#t-' + id && [...T.chain.map(c => c[1] + c[2]), ...careOf(id).c.flat(), ...careOf(id).p].some(s => s.includes(k + '}') || s.includes(k + '|')));
   dlg.innerHTML = `<div class="fig3" role="img" aria-label="${esc(w[0])}の3Dの図"><i></i></div><small>${esc(w[1])}${d ? `　／　${DGRP[d.g]}の薬` : ''}</small><h2 tabindex="-1" autofocus>${esc(w[0])}</h2>${me !== k && d ? `<p class="mate">「${esc(me)}」は、このなかまの薬です。</p>` : ''}<p>${esc(w[2])}</p>${d ? `<dl class="rx"><div><dt>どこに効く</dt><dd>${esc(d.at)}</dd></div><div><dt>何に使う</dt><dd>${esc(d.use)}</dd></div><div class="c"><dt>気をつけること</dt><dd>${esc(d.care)}</dd></div>${d.ex ? `<div><dt>なかまの薬</dt><dd>${esc(d.ex)}</dd></div>` : ''}</dl><p class="mate">量や使い方は、最新の添付文書で確かめてください。</p>` : ''}${w[3] ? `<p class="eg">たとえると、${esc(w[3])}</p>` : ''}<div class="go">${ts.map(([id, T]) => `<a href="#t-${id}">${esc(T.t)}の解説</a>`).join('')}</div><button class="btn two">とじる</button>`;

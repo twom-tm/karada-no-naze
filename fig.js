@@ -1,6 +1,6 @@
 // 用語と解説の3D。場面は figs.js / figs2.js にある。ここは描く道具（人・手・血管・細胞・粒・臓器・ラベルなど）
 import * as T from './three.module.min.js';
-import { decode, material, tissue, skin, GLSL } from './body.js';
+import { decode, material, tissue, skin, spotMat, GLSL } from './body.js';
 import { load as loadHuman, Person, armOnly, eyeTex, eyeGeo } from './human.js';
 
 const { sin, cos, PI, max, min, abs, exp, hypot, floor, round } = Math, v = (a, b, c) => Array.isArray(a) ? new T.Vector3(...a) : new T.Vector3(a, b, c), UP = new T.Vector3(0, 1, 0), col = c => new T.Color(c), dk = (c, k = .7) => '#' + col(c).multiplyScalar(k).getHexString();
@@ -166,7 +166,7 @@ function kit(body, ov, H) {
     organ(list, { focus, z = 8, rot = 0, pitch = 0, at = [0, 0, 0], o = {}, color = {}, glow = {}, where = {}, leg = 0, to, name = {}, wob = 0 } = {}) {
       const g = K.group(at, to), h = new T.Group(); g.add(h); g.rotation.set(pitch, rot, 0); g.scale.setScalar(z); h.position.set(-focus[0], -focus[1], -focus[2]); g.m = {}; g.inner = h;
       for (const n of list) { const src = name[n] || n; let geo = MIC[src] || extra?.[src] || body?.geo(src); if (!geo) continue; if (where[n]) { const w = where[n], e = v => (v - .5) * 2 * wob; geo = part(geo, wob ? (x, y, z) => w(x + e(nz(x * 70, y * 70, z * 70)), y + e(nz(y * 70 + 9, z * 70, x * 70)), z + e(nz(z * 70 + 5, x * 70, y * 70))) : w, src + '|' + wob + w); } const op = o[n] ?? 1; let m;
-        if (src === 'skin') { m = skin(); m.uniforms.op.value = op; m.uniforms.leg.value = leg; } else { m = material(src); if (color[n] && m.userData.u) { m.userData.u.cA.value.set(color[n]); m.userData.u.cB.value.set(dk(color[n], .66)); } } if (glow[n] && m.userData.u) m.userData.u.glow.value = glow[n]; trash.push(m);
+        if (src === 'skin') { m = skin(); m.uniforms.op.value = op; m.uniforms.leg.value = leg; } else if (src[0] === 's' && src[1] === '_') { m = spotMat(geo, src, color[n]); m.opacity = op; trash.push(m); const q = new T.Mesh(geo, m); q.frustumCulled = false; q.renderOrder = 44.5; h.add(q); g.m[n] = q; continue; } else { m = material(src); if (color[n] && m.userData.u) { m.userData.u.cA.value.set(color[n]); m.userData.u.cB.value.set(dk(color[n], .66)); } } if (glow[n] && m.userData.u) m.userData.u.glow.value = glow[n]; trash.push(m);
         const q = new T.Mesh(geo, m); q.frustumCulled = false; if (op < 1 || src === 'skin') { m.transparent = true; if (src !== 'skin') m.opacity = op; const pre = new T.Mesh(geo, new T.MeshBasicMaterial({ colorWrite: false, transparent: true })); trash.push(pre.material); pre.frustumCulled = false; const ro = src === 'skin' ? 40 : 10 + round((1 - op) * 10) + (n.length % 3); pre.renderOrder = ro; q.renderOrder = ro + .5; q.add(pre); } else q.castShadow = q.receiveShadow = true; h.add(q); g.m[n] = q; }
       g.pt = p => { g.updateMatrixWorld(true); return K.root.worldToLocal(h.localToWorld(v(p))).toArray(); }; g.in = h; return g;
     },
