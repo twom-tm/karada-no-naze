@@ -1,6 +1,6 @@
 // 国試コーナーの解説で使う3Dの場面
-import { C, merge, MOL, PRO, M4, aim, rod, tinyS, midS, lumpy, aux, nz, once, paint } from './fig.js?v=463e81eb';
-import { b, pose, lying, need, LIE, SIT, stage, stroma, vessel, ga, beat, drop, rs, fr, HEART, HP, HO, TRUNK, beatH, HEAD, BRAIN, ghost, body, gwall, loop, membrane, alveoli, pee } from './figs.js?v=463e81eb';
+import { C, merge, MOL, PRO, M4, aim, rod, tinyS, midS, lumpy, aux, nz, once, paint } from './fig.js?v=a124cb86';
+import { b, pose, lying, need, LIE, SIT, stage, stroma, vessel, ga, beat, drop, rs, fr, HEART, HP, HO, TRUNK, beatH, HEAD, BRAIN, ghost, body, gwall, loop, membrane, alveoli, pee } from './figs.js?v=a124cb86';
 const { sin, cos, PI, max, min, abs, exp, hypot, floor } = Math, deg = PI / 180;
 
 // 点の列にそって進む粒

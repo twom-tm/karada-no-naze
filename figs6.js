@@ -1,7 +1,7 @@
 // 「からだ」の解剖学・生理学で使う3Dの場面
-import { C, merge, MOL, PRO, M4, aux, lumpy, once, nz } from './fig.js?v=463e81eb';
-import { b, need, stroma, ga, drop, rs, HEART, HP, HO, TRUNK, beatH, HEAD, BRAIN, ghost, body, gwall, alveoli, pee } from './figs.js?v=463e81eb';
-import { plate, band } from './figs5.js?v=463e81eb';
+import { C, merge, MOL, PRO, M4, aux, lumpy, once, nz } from './fig.js?v=a124cb86';
+import { b, need, stroma, ga, drop, rs, HEART, HP, HO, TRUNK, beatH, HEAD, BRAIN, ghost, body, gwall, alveoli, pee } from './figs.js?v=a124cb86';
+import { plate, band } from './figs5.js?v=a124cb86';
 const { sin, cos, PI, max, min, abs, exp, hypot, floor } = Math;
 const path = (K, g, p, n, c, r, { g: sh = 'ball', v = .18, ...o } = {}) => K.swarm(n, sh, c, (i, t) => { const u = (i / n + t * v) % 1, k = u * (p.length - 1), j = min(p.length - 2, floor(k)), f = k - j; return [0, 1, 2].map(a => p[j][a] + (p[j + 1][a] - p[j][a]) * f).concat(r * min(1, 10 * u, 10 * (1 - u)), i, i * 1.7, t * .6); }, { glow: .08, coat: 1, rough: .2, ro: 46, ...o }, g);
 // 1つの臓器を、いくつかの部分に分けて色をつける。S: { 名前: [どこ, 色] }
@@ -132,3 +132,4 @@ function valve(K, m) {
   K.tick(t => { const o = K.ease(k(t) * 1.25); lf.forEach(f => f(o)); }); const q = rs(K, 26); let X = 0, last = 0; K.swarm(26, 'rbc', 0, (i, t) => { const ph = .5 * t - .208 * cos(t * 2.4) * .9, u = ((q[i][0] + ph * .17) % 1 + 1) % 1, y = -1.32 + 2.64 * u, nr = abs(y + .16) < .2 || abs(y - .88) < .2 ? .35 : 1; return [(q[i][1] - .5) * .50 * nr, y, (q[i][2] - .5) * .30 * nr + .04, .105, 1 + i, i * 2 + t * .3, 0]; }, { ro: 3 });
   K.push([.0, .66, .55], [.0, 1.04, .55], C.teal, .06, null, { ro: 46 }); if (m) { for (const s of [1, -1]) { const l = K.lump([s * .98, .02, 0], [.44, 1.02, .46], ['#c24a3e', '#8a2a26', 16, .8, { coat: .4 }], { am: .07, fq: 2.4 }); K.tick(t => { const e = k(t); l.scale.set(.42 + .10 * e, 1.04 - .10 * e, .46 + .08 * e); l.position.x = s * (1.00 - .03 * e); }); K.push([s * 1.62, .02, .3], [s * 1.30, .02, .3], C.red, .06, null, { ro: 46 }); } K.tag('ふくらはぎの筋肉が縮む', [1.0, .5, .4], 24, -56); K.tag('血液が心臓へ上がる', [-.05, .9, .5], -110, -16); K.tag('弁が逆もどりを止める', [-.2, -.35, .4], -70, 92); } else { K.tag('心臓へ', [.05, .9, .5], 92, -16); K.tag('弁：逆もどりを防ぐ', [.18, -.34, .4], 104, 10); K.tag('下から来た血液で、ひらく', [-.12, -.85, .4], -110, 6); }
 }
+export { split, slab as bslab, LOBE };

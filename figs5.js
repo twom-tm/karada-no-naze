@@ -1,6 +1,6 @@
 // 第114回の過去問の解説で使う3Dの場面
-import { C, PRO, merge, aux, lumpy, once, nz } from './fig.js?v=463e81eb';
-import { b, pose, need, rs, HEAD, pee } from './figs.js?v=463e81eb';
+import { C, PRO, merge, aux, lumpy, once, nz } from './fig.js?v=a124cb86';
+import { b, pose, need, rs, HEAD, pee } from './figs.js?v=a124cb86';
 const { sin, cos, PI, max, min, abs, exp, hypot, floor } = Math, deg = PI / 180;
 const path = (K, g, p, n, c, r, { g: sh = 'ball', v = .18, ...o } = {}) => K.swarm(n, sh, c, (i, t) => { const u = (i / n + t * v) % 1, k = u * (p.length - 1), j = min(p.length - 2, floor(k)), f = k - j; return [0, 1, 2].map(a => p[j][a] + (p[j + 1][a] - p[j][a]) * f).concat(r * min(1, 12 * u, 12 * (1 - u))); }, { ro: 46, ...o }, g);
 // 上の線 T(x) と下の線 B(x) にはさまれた、奥行きのある板
