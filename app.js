@@ -1,14 +1,14 @@
-import { ORGANS, TOPICS, WORDS, SOURCES, WFIG } from './data.js?v=08f370a1';
-import { DRUGS, TERMS, PLUS, KIND, CATS, DGRP, MORE } from './drugs.js?v=08f370a1';
-import { BASIC, LINK, TFIG, ABOUT } from './basic.js?v=08f370a1';
-import { KINDS as MOVE } from './move.js?v=08f370a1';
-import { LAYERS } from './layer.js?v=08f370a1';
-import { NERVES } from './nerve.js?v=08f370a1';
-import { EXAM, CASES, FIELDS } from './exam.js?v=08f370a1';
-import { JOBS, GROUPS } from './jobs.js?v=08f370a1';
-import { QF, OF } from './qfig.js?v=08f370a1';
-import { NQ, NQ2, KEEP, GQ, SUB, ALT } from './byjob.js?v=08f370a1';
-import { PL } from './plink.js?v=08f370a1';
+import { ORGANS, TOPICS, WORDS, SOURCES, WFIG } from './data.js?v=6e074891';
+import { DRUGS, TERMS, PLUS, KIND, CATS, DGRP, MORE } from './drugs.js?v=6e074891';
+import { BASIC, LINK, TFIG, ABOUT } from './basic.js?v=6e074891';
+import { KINDS as MOVE } from './move.js?v=6e074891';
+import { LAYERS } from './layer.js?v=6e074891';
+import { NERVES } from './nerve.js?v=6e074891';
+import { EXAM, CASES, FIELDS } from './exam.js?v=6e074891';
+import { JOBS, GROUPS } from './jobs.js?v=6e074891';
+import { QF, OF } from './qfig.js?v=6e074891';
+import { NQ, NQ2, KEEP, GQ, SUB, ALT } from './byjob.js?v=6e074891';
+import { PL } from './plink.js?v=6e074891';
 
 const $ = s => document.querySelector(s), dlg = $('#word'), app = $('#app'), body = $('#body'), foot = $('#foot'), ttl = $('#ttl');
 const cl = s => s.match(/(?:なぜ、)?[^、]+、?/g).map(c => `<span class="ib">${esc(c)}</span>`).join('');   // 見出しは、「、」で折り返す
@@ -40,7 +40,7 @@ const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch
 // 目指す職種。選ぶと、試験の問題（EX 練習問題、PAST 過去問）と、説明の「〜につなげる」（JC）が入れかわる
 let J = JOBS.ns, JI = 'ns', JB = {}, QX = {}, ALL = [], JC = null, EX = EXAM, PAST = [], PFIELDS = {}, PKIND = {}, PSETS = {}, PCASE = {}, PYS = []; const XM = new Map(EXAM.map(q => [q.id, q])), JOBQ = {}, BYQ = {};
 async function useJob(id) {
-  const [d, b] = await Promise.all([JOBQ[id] || JOBS[id].load(), BYQ[id] || import(`./by-${id}.js?v=08f370a1`).then(m => m.BY)]); JOBQ[id] = d; BYQ[id] = JB = b; J = JOBS[id]; JI = id; JC = d.CARE ? d : null; EX = d.QS ? d.QS.map(jq) : EXAM; PAST = [...d.PAST || []].sort((p, q) => q.past - p.past || (p.no[0] === q.no[0] ? p.no.slice(1) - q.no.slice(1) : p.no < q.no ? -1 : 1));
+  const [d, b] = await Promise.all([JOBQ[id] || JOBS[id].load(), BYQ[id] || import(`./by-${id}.js?v=6e074891`).then(m => m.BY)]); JOBQ[id] = d; BYQ[id] = JB = b; J = JOBS[id]; JI = id; JC = d.CARE ? d : null; EX = d.QS ? d.QS.map(jq) : EXAM; PAST = [...d.PAST || []].sort((p, q) => q.past - p.past || (p.no[0] === q.no[0] ? p.no.slice(1) - q.no.slice(1) : p.no < q.no ? -1 : 1));
   PFIELDS = d.PFIELDS || {}; PKIND = d.PKIND || {}; PSETS = d.PSETS || {}; PCASE = d.PCASE || {}; PYS = Object.keys(PSETS).map(Number).sort((p, q) => q - p); for (const q of [...EX, ...PAST]) XM.set(q.id, q);
   for (const k of WK()) { delete BT[k]; delete topicOrgan[k]; } for (const w of JB.W) { BT['w.' + w.id] = { t: w.t, qs: w.qs }; topicOrgan['w.' + w.id] = w.og; } GRP.w = ['仕事の「なぜ」', `${JB.W.length}テーマ`]; QX = {}; ALL = qsOf([...Object.keys(TOPICS), ...Object.keys(BT)]);
   TAG.j = J.tag; if (!PAST.length) S.xt = 'x'; $('#jobb').textContent = J.s || J.n; $('#jobb').title = J.n; days(); badge(); $('#tabs [data-t=exam]').href = '#' + (S.xt || 'p');
@@ -77,17 +77,21 @@ const L = $('#labels'), SV = $('#lines');
 // 人体の表示（内臓・筋肉・骨・血管・神経・皮膚）に合わせて、名前を入れかえる
 let lay = 'organ', backNow = false, NOW = []; const LAYER = { organ: ['内臓', '部位を選ぶと、つくり・はたらき・病気が開きます'], muscle: ['筋肉', '筋肉を選ぶと、場所・動き・病気が開きます'], bone: ['骨', '骨を選ぶと、名前・はたらき・病気が開きます'], vessel: ['血管', '血管を選ぶと、道すじ・はたらき・病気が開きます'], nerve: ['神経', '神経を選ぶと、道すじ・はたらき・病気が開きます'], skin: ['皮膚', '場所を選ぶと、つくり・はたらき・病気が開きます'] };
 const LIST = { organ: ORGANS.map(o => ({ key: o.id, name: o.name, side: o.side, qs: every(o), sub: o.topics.map(t => TOPICS[t].t).join('、') })), ...Object.fromEntries(Object.entries(KL).map(([k, l]) => [l, Object.entries(IT).filter(([t]) => t[0] === k).map(([key, o]) => ({ key, name: o.l || o.n, full: o.n, side: o.s, back: !!o.back, qs: [key], get sub() { return subOf(key, o); } }))])) };
-function names() { NOW = LIST[lay].filter(o => lay === 'organ' || o.back === backNow); L.dataset.l = lay; L.innerHTML = NOW.map(o => `<button class="${o.side}" data-o="${o.key}"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.500"/><circle cx="10" cy="10" r="7.500" pathLength="100"/></svg>${o.name}</button>`).join(''); SV.innerHTML = NOW.map(() => '<g><path/><circle r="3.500"/></g>').join(''); spots = null; rings(); if (B) { if (mode === 'home') place(); } else if (L.classList.contains('plain')) plainLabels(); }
+// 内臓の画面に、血管と神経を重ねる・はずす。S.nov 血管なし、S.non 神経なし
+let no3d = false, nervesOn = null; const OVB = $('#ov'), over = () => { B?.over({ v: !S.nov || mode === 'tap', n: !S.non }); if (B && !S.non) nervesOn ||= import('./fig.js?v=6e074891').then(f => f.pack('nrv')).then(G => B.nerves(G)).catch(e => { console.error(e); nervesOn = null; }); };   // 神経の形は、体が出てから読みこむ
+OVB.onclick = e => { const b = e.target.closest('button'); if (!b) return; const k = b.dataset.v; S[k] = S[k] ? 0 : 1; save(); over(); names(); };
+function names() { OVB.hidden = lay !== 'organ' || no3d; OVB.querySelectorAll('button').forEach(b => b.setAttribute('aria-checked', !S[b.dataset.v])); NOW = LIST[lay].filter(o => lay === 'organ' ? !(o.key === 'vessel' && S.nov && !no3d) : o.back === backNow); L.dataset.l = lay; L.innerHTML = NOW.map(o => `<button class="${o.side}" data-o="${o.key}"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.500"/><circle cx="10" cy="10" r="7.500" pathLength="100"/></svg>${o.name}</button>`).join(''); SV.innerHTML = NOW.map(() => '<g><path/><circle r="3.500"/></g>').join(''); spots = null; rings(); if (B) { if (mode === 'home') place(); } else if (L.classList.contains('plain')) plainLabels(); }
 const each = {}, getEach = p => each[p] ||= figs().then(f => Promise.all((p === 'nrv' ? ['nrv', 'sen'] : [p]).map(f.pack)).then(l => l[0])).then(G => bodyReady.then(() => { B?.each(Object.fromEntries(Object.entries(IT).filter(([k]) => packOf[k[0]] === p)), G); if (focused && IT[focused]) view(focused); })).catch(e => { console.error(e); delete each[p]; }), packOf = { m: 'move', b: 'move', v: 'lay', n: 'nrv', s: 'lay' };
 function setLayer(l) { const ch = l !== lay; lay = l; B?.layer(l); document.querySelectorAll('#tools [data-l]').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === l)); $('#hint').textContent = LAYER[l][1]; if (l !== 'organ') getEach(packOf[l[0]]); if (ch) names(); }
 function rings() { NOW.forEach((o, i) => { const [a, n] = done(o.qs), c = L.children[i].querySelectorAll('circle')[1]; c.style.strokeDasharray = `${a / n * 100} 100`; c.style.display = a ? '' : 'none'; L.children[i].setAttribute('aria-label', `${o.full || o.name} ${n}問中${a}問 正解ずみ`); }); }
 function place() {                                   // ラベルを左右に並べる
-  if (!B) return; const w = $('#stage').clientWidth, h = $('#stage').clientHeight, big = wide.matches, top = big ? 110 : 88, bot = h - (big ? 90 : 136), Y = B.goal(() => NOW.map(o => B.project(o.key)[1])); spots = [];
+  if (!B) return; const w = $('#stage').clientWidth, h = $('#stage').clientHeight, big = wide.matches, top = big ? 110 : 88, low = h - (big ? 90 : 136), Y = B.goal(() => NOW.map(o => B.project(o.key)[1])); spots = [];
   for (const side of 'LR') {
-    const os = NOW.map((o, i) => ({ i, y: Y[i], b: L.children[i] })).filter(x => NOW[x.i].side === side).sort((a, b) => a.y - b.y), g = Math.min(big ? 62 : 52, (bot - top) / (os.length - 1));
+    const os = NOW.map((o, i) => ({ i, y: Y[i], b: L.children[i] })).filter(x => NOW[x.i].side === side).sort((a, b) => a.y - b.y), bot = low - (side === 'L' && lay === 'organ' && h > 470 ? 104 : 0), g = Math.min(big ? 62 : 52, (bot - top) / (os.length - 1));
     os.forEach(x => x.t = x.y);
     for (let n = 0; n < 400; n++) { for (let k = 1; k < os.length; k++) { const d = g - (os[k].t - os[k - 1].t); if (d > 0) { os[k].t += d / 2; os[k - 1].t -= d / 2; } } for (const x of os) x.t = Math.min(bot, Math.max(top, x.t)); }
     const c = Math.max(big ? 22 : 8, big ? w / 2 - 330 : 0);
+    if (side === 'L') OVB.style.left = c + (h > 470 ? 0 : 122) + 'px';   // 横向きのスマホでは、名前の右どなりに置く
     for (const x of os) { x.b.style.top = x.t - 22 + 'px'; x.b.style[side === 'L' ? 'left' : 'right'] = c + 'px'; spots[x.i] = { y: x.t, x: side === 'L' ? c + x.b.offsetWidth : w - c - x.b.offsetWidth, s: side === 'L' ? 1 : -1 }; }
   }
   lines();
@@ -111,7 +115,7 @@ function layoutSheet() {
 }
 function screen(m, title, tab, html, act = '') {
   if (m !== 'tap') { PIN.replaceChildren(); pins = null; } if (page) { page = null; figs().then(f => { if (!page && !dlg.open) f.hide(); }); } STAGE.replaceChildren();
-  body.onscroll = null; mode = m; B?.layer(m === 'tap' ? 'organ' : lay); app.className = [m === 'home' ? 'home' : '', m === 'full' ? 'full' : '', m === 'tap' ? 'tap' : '', m === 'job' ? 'pick' : '', tab !== 'home' && !/^#w(-|$)/.test(location.hash) ? 'tab' : '', grown ? 'big' : ''].join(' ');
+  body.onscroll = null; mode = m; B?.layer(m === 'tap' ? 'organ' : lay); over(); app.className = [m === 'home' ? 'home' : '', m === 'full' ? 'full' : '', m === 'tap' ? 'tap' : '', m === 'job' ? 'pick' : '', tab !== 'home' && !/^#w(-|$)/.test(location.hash) ? 'tab' : '', grown ? 'big' : ''].join(' ');
   ttl.textContent = title; body.innerHTML = html; foot.innerHTML = act; body.scrollTop = 0; layoutSheet();
   document.querySelectorAll('#tabs a').forEach(a => a.dataset.t === tab ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
 }
@@ -383,7 +387,7 @@ function result() {
 
 /* ---------- 用語の小窓（3Dの図つき） ---------- */
 let F = null, bodyOK, wordNow = '';
-const bodyReady = new Promise(r => bodyOK = r), figs = () => F ||= Promise.all([import('./fig.js?v=08f370a1'), import('./figs.js?v=08f370a1'), import('./figs2.js?v=08f370a1'), import('./figs3.js?v=08f370a1'), import('./figs4.js?v=08f370a1'), import('./figs5.js?v=08f370a1'), import('./figs6.js?v=08f370a1'), import('./figs7.js?v=08f370a1'), import('./figs8.js?v=08f370a1'), import('./figs9.js?v=08f370a1'), import('./figs10.js?v=08f370a1'), import('./figs11.js?v=08f370a1'), import('./figs12.js?v=08f370a1'), import('./figs13.js?v=08f370a1')]).then(([f, s, x, p, q, r, a, m, v, w, d, e, n, h]) => { f.calm(S.calm); const FIGS = { ...s.FIGS, ...x.XFIGS, ...p.PFIGS, ...q.QFIGS, ...r.RFIGS, ...a.AFIGS, ...m.MFIGS, ...v.VFIGS, ...w.SFIGS, ...d.DFIGS, ...e.EFIGS, ...n.NFIGS, ...h.HFIGS }; for (const k in WFIG) FIGS[k] ??= FIGS[WFIG[k]]; return { ...f, FIGS }; });
+const bodyReady = new Promise(r => bodyOK = r), figs = () => F ||= Promise.all([import('./fig.js?v=6e074891'), import('./figs.js?v=6e074891'), import('./figs2.js?v=6e074891'), import('./figs3.js?v=6e074891'), import('./figs4.js?v=6e074891'), import('./figs5.js?v=6e074891'), import('./figs6.js?v=6e074891'), import('./figs7.js?v=6e074891'), import('./figs8.js?v=6e074891'), import('./figs9.js?v=6e074891'), import('./figs10.js?v=6e074891'), import('./figs11.js?v=6e074891'), import('./figs12.js?v=6e074891'), import('./figs13.js?v=6e074891')]).then(([f, s, x, p, q, r, a, m, v, w, d, e, n, h]) => { f.calm(S.calm); const FIGS = { ...s.FIGS, ...x.XFIGS, ...p.PFIGS, ...q.QFIGS, ...r.RFIGS, ...a.AFIGS, ...m.MFIGS, ...v.VFIGS, ...w.SFIGS, ...d.DFIGS, ...e.EFIGS, ...n.NFIGS, ...h.HFIGS }; for (const k in WFIG) FIGS[k] ??= FIGS[WFIG[k]]; return { ...f, FIGS }; });
 function word(k) {
   const me = k; k = AL.get(k) || k; const w = W.get(k); if (!w) return; wordNow = k; const d = DG[k]; const ts = Object.entries(TOPICS).filter(([id, T]) => location.hash !== '#t-' + id && [...T.chain.map(c => c[1] + c[2]), ...careOf(id).c.flat(), ...careOf(id).p].some(s => s.includes(k + '}') || s.includes(k + '|')));
   dlg.innerHTML = `<div class="fig3" role="img" aria-label="${esc(w[0])}の3Dの図"><i></i></div><small>${esc(w[1])}${d ? `　／　${DGRP[d.g]}の薬` : ''}</small><h2 tabindex="-1" autofocus>${esc(w[0])}</h2>${me !== k && d ? `<p class="mate">「${esc(me)}」は、このなかまの薬です。</p>` : ''}<p>${esc(w[2])}</p>${d ? `<dl class="rx"><div><dt>どこに効く</dt><dd>${esc(d.at)}</dd></div><div><dt>何に使う</dt><dd>${esc(d.use)}</dd></div><div class="c"><dt>気をつけること</dt><dd>${esc(d.care)}</dd></div>${d.ex ? `<div><dt>なかまの薬</dt><dd>${esc(d.ex)}</dd></div>` : ''}</dl><p class="mate">量や使い方は、最新の添付文書で確かめてください。</p>` : ''}${w[3] ? `<p class="eg">たとえると、${esc(w[3])}</p>` : ''}<div class="go">${ts.map(([id, T]) => `<a href="#t-${id}">${esc(T.t)}の解説</a>`).join('')}</div><button class="btn two">とじる</button>`;
@@ -395,7 +399,7 @@ dlg.addEventListener('close', () => { if (page) page.again ? page.again() : page
 document.addEventListener('click', e => { const w = e.target.closest('[data-w]'); if (w) word(w.dataset.w); });
 document.addEventListener('toggle', async e => {       // 「ほかの職種は、どう見る？」を開いたときに、中身を読みこむ
   const d = e.target, t = d.dataset?.t; if (!d.matches?.('.team') || !d.open || d.dataset.on) return; d.dataset.on = 1;
-  const L = await Promise.all(Object.entries(JOBS).filter(([k]) => k !== S.job).map(async ([k, j]) => [j, k === 'ns' ? TOPICS[t].care : (JOBQ[k] || await import(`./job-${k}.js?v=08f370a1`)).CARE[t].c])); const box = d.lastElementChild, pick = i => { box.innerHTML = `<div class="tj" role="group" aria-label="職種">${L.map(([j], k) => `<button data-i="${k}" aria-pressed="${k === i}">${j.n}</button>`).join('')}</div><h4>${L[i][0].n}</h4>${careL(L[i][1])}`; }; pick(0);
+  const L = await Promise.all(Object.entries(JOBS).filter(([k]) => k !== S.job).map(async ([k, j]) => [j, k === 'ns' ? TOPICS[t].care : (JOBQ[k] || await import(`./job-${k}.js?v=6e074891`)).CARE[t].c])); const box = d.lastElementChild, pick = i => { box.innerHTML = `<div class="tj" role="group" aria-label="職種">${L.map(([j], k) => `<button data-i="${k}" aria-pressed="${k === i}">${j.n}</button>`).join('')}</div><h4>${L[i][0].n}</h4>${careL(L[i][1])}`; }; pick(0);
   box.onclick = e => { const b = e.target.closest('[data-i]'); if (b) pick(+b.dataset.i); };
 }, true);
 document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches?.('.step')) { e.preventDefault(); e.target.click(); } });
@@ -451,13 +455,13 @@ size();
 /* ---------- はじまり ---------- */
 const start = async saved => {
   if (!JOBS[S.job]) S.job = undefined; await useJob(S.job || 'ns'); if (saved?.quiz && S.job) quiz = saved.quiz; if (S.job) setLayer(JB.lay); names(); route();
-  if (window.Capacitor || window.webkit?.messageHandlers?.bridge) { try { native = (await import('./native.js?v=08f370a1')).default; if (S.remind) native?.remind(true, S.hour ?? 20); } catch {} }
+  if (window.Capacitor || window.webkit?.messageHandlers?.bridge) { try { native = (await import('./native.js?v=6e074891')).default; if (S.remind) native?.remind(true, S.hour ?? 20); } catch {} }
   try {
-    const { createBody } = await import('./body.js?v=08f370a1');
+    const { createBody } = await import('./body.js?v=6e074891');
     B = await createBody($('#cv'), { progress: p => $('#load i').style.width = p * 100 + '%' });
     B.layer(mode === 'tap' ? 'organ' : lay); B.at(IT); B.near = () => NOW.map(o => o.key); B.frame(() => { facing(); lines(); pinLines(); }); B.tap(id => { if (mode === 'tap') { const i = pins?.findIndex(p => p.id === id) ?? -1; if (i >= 0) tapDone(i); } else if (id) location.hash = hrefOf(id); }); new ResizeObserver(fit).observe($('#stage')); fit(); if (mode !== 'job') view(focused); $('#load').classList.add('off'); bodyOK(B); window.READY = 1; window.BODY = B;
-    import('./fig.js?v=08f370a1').then(f => f.pack('nrv')).then(G => B.nerves(G)).catch(e => console.error(e));   // 内臓の画面に重ねる神経。体が出てから、あとで読みこむ
-  } catch (e) { console.error(e); $('#load').innerHTML = '<p>3Dを表示できませんでした</p><small>左右の部位の名前から、解説と問題は使えます</small>'; L.classList.add('plain'); plainLabels(); bodyOK(null); window.READY = 2; }
+    over();
+  } catch (e) { console.error(e); $('#load').innerHTML = '<p>3Dを表示できませんでした</p><small>左右の部位の名前から、解説と問題は使えます</small>'; L.classList.add('plain'); no3d = true; names(); plainLabels(); bodyOK(null); window.READY = 2; }
 };
 function plainLabels() { const h = $('#stage').clientHeight; for (const side of ['L', 'R']) [...L.querySelectorAll('.' + side)].forEach((b, i) => { b.style.top = 100 + i * Math.min(60, (h - 280) / 7) + 'px'; b.style[side === 'L' ? 'left' : 'right'] = '14px'; }); }
 const hot = window.claude?.hot; hot?.snapshot?.(() => ({ quiz })); hot?.ready ? hot.ready(start) : start(hot?.data);

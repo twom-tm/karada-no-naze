@@ -1,4 +1,4 @@
-import { PT, PORG } from './patho.js?v=08f370a1';
+import { PT, PORG } from './patho.js?v=6e074891';
 // 解説・問題・用語。文の中の {用語} は、押すと意味が出る。{表示|用語} とも書ける。
 // 問題の選択肢は、いちばん上が正解（画面ではならべかえて出す）。[選択肢, なぜ正しいか／なぜ違うか]
 export const ORGANS = [

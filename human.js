@@ -1,6 +1,6 @@
 // 関節が動くリアルな人（患者さん・看護師・赤ちゃん）。形は MakeHuman（CC0）をもとに作成
-import * as T from './three.module.min.js?v=08f370a1';
-import { GLSL } from './body.js?v=08f370a1';
+import * as T from './three.module.min.js?v=6e074891';
+import { GLSL } from './body.js?v=6e074891';
 const V3 = T.Vector3, Q4 = T.Quaternion, UP = new V3(0, 1, 0), { sin, cos, PI, abs, max, min } = Math, deg = PI / 180;
 const cache = {}, v = (a, b, c) => Array.isArray(a) ? new V3(...a) : new V3(a, b, c);
 

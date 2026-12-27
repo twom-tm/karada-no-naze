@@ -1,6 +1,6 @@
 // 3Dの人体。臓器の表示・回転・拡大・選択をまとめた部品
-import * as T from './three.module.min.js?v=08f370a1';
-import { RoomEnvironment } from './RoomEnvironment.js?v=08f370a1';
+import * as T from './three.module.min.js?v=6e074891';
+import { RoomEnvironment } from './RoomEnvironment.js?v=6e074891';
 
 /* ---------- 選べる部位（parts: 光らせる部品、at: 線を引く場所） ---------- */
 export const ORGAN = {
@@ -130,7 +130,7 @@ export async function createBody(canvas, { progress = () => {}, base = './' } = 
 
   /* ---------- 状態 ---------- */
   const st = { yaw: 0, pitch: .03, tx: 0, ty: .82, tz: 0, w: .72, h: 1.72, rx: .5, ry: .5, rw: 1, rh: 1 }, go = { ...st };
-  let W = 1, H = 1, sel = null, layer = 'organ', rect = null, dirty = true, alive = true, spin = 0, theme = 'light', zoom = 1, onFrame = () => {};
+  let W = 1, H = 1, sel = null, layer = 'organ', rect = null, dirty = true, alive = true, spin = 0, theme = 'light', zoom = 1, onFrame = () => {}, OV = { v: true, n: true };   // OV: 内臓の画面に、血管・神経を重ねるか
   // 筋肉や骨を1つずつ選ぶときの部品。左側の形を、左右の両方にする
   const EACH = {}, MID = /^([avns]_.*|m_(dia|abs)|b_(fro|par|tem|occ|fac|mand|cerv|thor|lumb|sacr))$/, mine = n => n[1] === '_';
   function both(g) { const p = g.attributes.position, N = p.count, o = new T.BufferGeometry(); for (const n in g.attributes) { const a = g.attributes[n], z = a.itemSize, D = new Float32Array(N * z * 2); for (let i = 0; i < N; i++) for (let k = 0; k < z; k++) { const x = a.getComponent(i, k); D[i * z + k] = x; D[(N + i) * z + k] = k === 0 && (n === 'position' || n === 'normal') ? -x : x; } o.setAttribute(n, new T.BufferAttribute(D, z)); } const q = g.index, I = new Uint32Array(q.count * 2); for (let i = 0; i < q.count; i += 3) { const a = q.getX(i), b = q.getX(i + 1), c = q.getX(i + 2); I.set([a, b, c], i); I.set([N + a, N + c, N + b], q.count + i); } o.setIndex(new T.BufferAttribute(I, 1)); o.computeBoundingBox(); o.boundingSphere = o.boundingBox.getBoundingSphere(new T.Sphere()); return o; }
@@ -144,13 +144,14 @@ export async function createBody(canvas, { progress = () => {}, base = './' } = 
       else if (nrv) o = n[0] === 'n' && mine(n) ? 1 : NV.includes(n) ? .82 : n === 'skin' ? .40 : BONES.includes(n) ? (n === 'teeth' ? 0 : .15) : 0;
       else if (f?.kind === 'n') o = on.has(n) ? 1 : f.area?.has(n) ? f.ao || .62 : f.ctx?.[n] ?? (n[0] === 'n' && mine(n) ? .10 : n === 'skin' ? .42 : BONES.includes(n) ? (n === 'teeth' ? 0 : .22) : 0);
       else if (f?.kind === 'v') o = on.has(n) ? 1 : f.ctx?.[n] ?? (TUBE.includes(n) ? .15 : n === 'skin' ? .45 : BONES.includes(n) ? (n === 'teeth' ? 0 : .14) : n === 'heart' ? .32 : 0);
-      else if (!f && layer === 'organ' && n[0] === 'n' && mine(n)) o = n === 'n_ico' ? 0 : 1;                  // 肋間神経は、肝臓や肺の前を横切って見づらいので出さない
+      else if (!f && layer === 'organ' && n[0] === 'n' && mine(n)) o = n === 'n_ico' || !OV.n ? 0 : 1;                  // 肋間神経は、肝臓や肺の前を横切って見づらいので出さない
       else if (mine(n) || n === 'wart' || n === 'wvein') o = on.has(n) ? 1 : 0;      // wart・wvein: 胸とお腹の細かい血管。血管の画面だけで見せる
       else if (f?.kind) o = on.has(n) ? 1 : n === 'skin' ? (f.kind === 'm' ? .3 : .45) : n === 'muscle' ? (f.kind === 'm' ? .13 : 0) : BONES.includes(n) ? (f.kind === 'm' ? .8 : .24) : 0;
       else if (f) { o = on.has(n) ? 1 : n === 'skin' ? (f.leg ? .55 : .5) : n === 'muscle' ? 0 : BONES.includes(n) ? (n === 'skull' || n === 'teeth' ? .05 : .13) : 0; if (f.leg && n === 'limb') o = .12; if (sel === 'heart' && (n === 'artery' || n === 'vein')) o = .3; if (n === 'eye') o = 0; if ((sel === 'thyroid') && n === 'airway') o = 1; if (f.leg && (n === 'artery' || n === 'vein')) o = .0; }
       else if (mus) o = n === 'skin' ? 0 : 1;
       else if (bone) o = n === 'skin' ? .45 : n === 'muscle' ? 0 : BONES.includes(n) ? 1 : 0;
       else o = n === 'muscle' ? 0 : n === 'skull' ? .10 : n === 'teeth' ? 0 : n === 'ribs' || n === 'cartil' ? .10 : n === 'eye' ? 0 : n === 'lungs' ? .62 : n === 'limb' || n === 'femur' ? .5 : 1;
+      if (!f && layer === 'organ' && !OV.v && ['artery', 'vein', 'pulart', 'pulvein'].includes(n)) o = 0;
       if (mus && ['brain', 'cereb', 'stem', 'heart', 'lungs', 'liver', 'stomach', 'colon', 'smallint', 'kidneys', 'pancreas', 'spleen', 'bladder'].includes(n)) o = 0;
       p.to = o; p.mat.userData.u && (p.gto = f && (f.main || f.parts).includes(n) ? .16 : 0);
     }
@@ -211,7 +212,7 @@ export async function createBody(canvas, { progress = () => {}, base = './' } = 
   const api = {
     pick(x, y) {                                     // 印の近く → 当たった臓器（心臓は肺より優先） → いちばん近い印
       if (!sel && layer !== 'organ' && api.near) { place(); m2.set(x / W * 2 - 1, 1 - y / H * 2); ray.setFromCamera(m2, cam); const near = api.near().map(id => { const p = api.project(id); return [Math.hypot(p[0] - x, p[1] - y), id]; }).sort((a, c) => a[0] - c[0])[0]; if (near?.[0] < 16) return near[1]; const hits = []; for (const [id, f] of Object.entries(EACH)) if (f.kind === layer[0]) for (const n of f.parts) { const h = P[n] && ray.intersectObject(P[n].mesh, false)[0]; if (h) hits.push([h.distance, id]); } return hits.length ? hits.sort((a, c) => a[0] - c[0])[0][1] : near?.[0] < 40 ? near[1] : null; }
-      place(); const near = Object.keys(ORGAN).map(id => { const p = api.project(id); return [Math.hypot(p[0] - x, p[1] - y), id]; }).sort((a, c) => a[0] - c[0])[0];
+      place(); const near = Object.keys(ORGAN).filter(id => OV.v || sel || id !== 'vessel').map(id => { const p = api.project(id); return [Math.hypot(p[0] - x, p[1] - y), id]; }).sort((a, c) => a[0] - c[0])[0];
       if (!sel && near[0] < 18) return near[1]; m2.set(x / W * 2 - 1, 1 - y / H * 2); ray.setFromCamera(m2, cam); const hits = [], seen = {};
       for (const [id, f] of Object.entries(ORGAN)) for (const n of f.main?.length ? f.main : id === 'leg' ? [] : f.parts) { if (seen[n] || P[n].o < .5) continue; seen[n] = 1; const h = ray.intersectObject(P[n].mesh, false)[0]; if (h) hits.push([id === 'heart' ? h.distance - .12 : h.distance, id]); }
       if (hits.length) return hits.sort((a, c) => a[0] - c[0])[0][1]; const h = ray.intersectObject(P.skin.mesh, false)[0]; if (h && root.worldToLocal(h.point.clone()).y < .42) return 'leg';
@@ -221,6 +222,7 @@ export async function createBody(canvas, { progress = () => {}, base = './' } = 
     project(id) { const a = (EACH[id] || ORGAN[id]).at; v3.set(...a).applyMatrix4(root.matrixWorld).project(cam); return [(v3.x + 1) / 2 * W, (1 - v3.y) / 2 * H]; },
     focus(id, r, back) { if (id !== sel) { zoom = 1; if (!id) { const h = back ? Math.PI : 0; go.yaw = h + Math.round((go.yaw - h) / (2 * Math.PI)) * 2 * Math.PI; go.pitch = .03; } } sel = id; rect = r || null; look(); frame(); },
     layer(m) { if (m === layer) return; layer = m; look(); }, get back() { return Math.cos(st.yaw) < 0; }, has: id => !!(EACH[id] && EACH[id].ready || ORGAN[id]), at(D) { for (const [id, d] of Object.entries(D)) EACH[id] ||= { kind: id[0], at: d.at, parts: [], ctx: d.ctx }; },
+    over(o) { if (o.v === OV.v && o.n === OV.n) return; OV = o; look(); },
     nerves(G) { for (const n in G) if (n[0] === 'n' && mine(n)) put(n, G[n]); look(); },   // 内臓の画面にも、神経を重ねる
     each(D, G) { for (const [id, d] of Object.entries(D)) { const b = new T.Box3(); for (const n of [...d.part, ...(d.area || [])]) { if (!P[n] && !G[n]) throw new Error('part ' + n); put(n, G[n]); if (!d.part.includes(n)) continue; const q = (G[n] || P[n].mesh.geometry).attributes.position; if (d.one) for (let i = 0; i < q.count; i += 3) { if (q.getX(i) * d.one > .02) b.expandByPoint(v3.fromBufferAttribute(q, i)); } else b.union(G[n] ? G[n].boundingBox : P[n].box); } if (d.box) b.set(new T.Vector3(...d.box[0]), new T.Vector3(...d.box[1])); EACH[id] = { kind: id[0], at: d.at, ctx: d.ctx, area: new Set(d.area), ao: d.ao, parts: d.part, main: d.part, view: d.vw, fit: d.vw[2], box: [b.min.toArray(), b.max.toArray()], ready: 1 }; } look(); }, turn() { go.yaw += Math.PI; dirty = true; }, get sel() { return sel; },
     size(w, h) { W = Math.max(1, w); H = Math.max(1, h); low = false; slow = 0; res1(dpr()); frame(); },
