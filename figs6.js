@@ -1,7 +1,7 @@
 // 「からだ」の解剖学・生理学で使う3Dの場面
-import { C, merge, MOL, PRO, M4, aux, lumpy, once, nz } from './fig.js?v=6e074891';
-import { b, need, stroma, ga, drop, rs, HEART, HP, HO, TRUNK, beatH, HEAD, BRAIN, ghost, body, gwall, alveoli, pee } from './figs.js?v=6e074891';
-import { plate, band } from './figs5.js?v=6e074891';
+import { C, merge, MOL, PRO, M4, aux, lumpy, once, nz } from './fig.js?v=6d5cc5ed';
+import { b, need, stroma, ga, drop, rs, HEART, HP, HO, TRUNK, beatH, HEAD, BRAIN, ghost, body, gwall, alveoli, pee } from './figs.js?v=6d5cc5ed';
+import { plate, band } from './figs5.js?v=6d5cc5ed';
 const { sin, cos, PI, max, min, abs, exp, hypot, floor } = Math;
 const path = (K, g, p, n, c, r, { g: sh = 'ball', v = .18, ...o } = {}) => K.swarm(n, sh, c, (i, t) => { const u = (i / n + t * v) % 1, k = u * (p.length - 1), j = min(p.length - 2, floor(k)), f = k - j; return [0, 1, 2].map(a => p[j][a] + (p[j + 1][a] - p[j][a]) * f).concat(r * min(1, 10 * u, 10 * (1 - u)), i, i * 1.7, t * .6); }, { glow: .08, coat: 1, rough: .2, ro: 46, ...o }, g);
 // 1つの臓器を、いくつかの部分に分けて色をつける。S: { 名前: [どこ, 色] }

@@ -1,6 +1,6 @@
 // 筋肉と骨の3Dの場面。micro-move.json（1つずつに分けた筋肉 m_… と骨 b_…、左側）を使う
-import { C, once, nz } from './fig.js?v=6e074891';
-import { b, need } from './figs.js?v=6e074891';
+import { C, once, nz } from './fig.js?v=6d5cc5ed';
+import { b, need } from './figs.js?v=6d5cc5ed';
 const { sin, cos, PI, max, min, abs, hypot } = Math, mv = f => need({ m: ['move'] }, b(f));
 export const ARM = ['b_hum', 'b_rad', 'b_uln', 'b_car', 'b_mca', 'b_pha'], FORE = ARM.slice(1), FOOT = ['b_calc', 'b_tar', 'b_mta', 'b_pht'], SHANK = ['b_tib', 'b_fib', ...FOOT], HEAD = ['b_fro', 'b_par', 'b_tem', 'b_occ', 'b_fac'], KNEE = ['b_fem', 'b_pat', ...SHANK];
 const P = { sh: [.163, 1.325, -.022], el: [.208, 1.052, -.034], wr: [.250, .820, .017], hip: [.080, .820, -.002], kn: [.074, .424, -.027], an: [.078, .058, -.034] };

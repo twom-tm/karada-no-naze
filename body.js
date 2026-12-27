@@ -1,6 +1,6 @@
 // 3Dの人体。臓器の表示・回転・拡大・選択をまとめた部品
-import * as T from './three.module.min.js?v=6e074891';
-import { RoomEnvironment } from './RoomEnvironment.js?v=6e074891';
+import * as T from './three.module.min.js?v=6d5cc5ed';
+import { RoomEnvironment } from './RoomEnvironment.js?v=6d5cc5ed';
 
 /* ---------- 選べる部位（parts: 光らせる部品、at: 線を引く場所） ---------- */
 export const ORGAN = {
@@ -40,18 +40,21 @@ float vn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(h
 vec4 vd(vec3 x){vec3 i=floor(x),w=fract(x),u=w*w*w*(w*(w*6.-15.)+10.),du=30.*w*w*(w*(w-2.)+1.);float a=h31(i),b=h31(i+vec3(1,0,0)),c=h31(i+vec3(0,1,0)),d=h31(i+vec3(1,1,0)),e=h31(i+vec3(0,0,1)),f=h31(i+vec3(1,0,1)),g=h31(i+vec3(0,1,1)),h=h31(i+vec3(1,1,1));float k0=a,k1=b-a,k2=c-a,k3=e-a,k4=a-b-c+d,k5=a-c-e+g,k6=a-b-e+f,k7=-a+b+c-d+e-f-g+h;return vec4(k0+k1*u.x+k2*u.y+k3*u.z+k4*u.x*u.y+k5*u.y*u.z+k6*u.z*u.x+k7*u.x*u.y*u.z,du*vec3(k1+k4*u.y+k6*u.z+k7*u.y*u.z,k2+k5*u.z+k4*u.x+k7*u.z*u.x,k3+k6*u.x+k5*u.y+k7*u.x*u.y));}
 `;
 
-export const material = name => tissue(KIND[name] || (name[1] === '_' ? { m: 'muscle', a: KIND.artery, v: KIND.vein, n: KIND.nerve }[name[0]] || 'bone' : 'bone'));   // m_ は筋肉、b_ は骨、a_ は動脈、v_ は静脈、n_ は神経
+const kindOf = name => KIND[name] || (name[1] === '_' ? { m: 'muscle', a: KIND.artery, v: KIND.vein, n: KIND.nerve }[name[0]] || 'bone' : 'bone');
+export const material = (name, dk) => tissue(kindOf(name), dk);   // m_ は筋肉、b_ は骨、a_ は動脈、v_ は静脈、n_ は神経
 // 組織の質感。文字（bone/tooth/cart/muscle）か、[色, 濃い色, 模様の細かさ, でこぼこ, {c: 先の色, rough, coat, sss, m: 筋の細かさ}]
-export function tissue(k) {
+// dk: 体の「着せかえ」の強さ（0〜1）。体の3Dだけが使う。dC 色、dP [金属らしさ, ざらつき, 透け, でこぼこ]
+export function tissue(k, dk) {
   const x = Array.isArray(k) && k[4] || {}; if (x.m) { const q = tissue('muscle'), u = q.userData.u; u.cA.value.set(k[0]); u.cB.value.set(k[1]); u.ms.value = x.m; if (x.c) u.cT.value.set(x.c); if (x.sss) u.sss.value.set(x.sss); q.roughness = x.rough ?? .46; q.clearcoat = x.coat ?? .25; return q; }
   const bone = k === 'bone' || k === 'tooth', cart = k === 'cart', mus = k === 'muscle';
   const [a, b, f, bump] = bone ? (k === 'tooth' ? ['#f1ead9', '#e0d2b4', 300, .05] : ['#e4d8bd', '#c6b08a', 420, .45]) : cart ? ['#cfd3cb', '#a9b3ad', 300, .2] : mus ? ['#a13a2f', '#6f1f1d', 900, .8] : k;
   const m = new T.MeshPhysicalMaterial({ color: '#fff', roughness: bone ? .58 : mus ? .46 : .4, clearcoat: bone ? (k === 'tooth' ? .8 : .06) : mus ? .25 : .55, clearcoatRoughness: bone ? .5 : .28 }); if (x.rough !== undefined) m.roughness = x.rough; if (x.coat !== undefined) m.clearcoat = x.coat;
   const u = m.userData.u = { cA: { value: new T.Color(a) }, cB: { value: new T.Color(b) }, fq: { value: f }, bp: { value: bump }, glow: { value: 0 }, ms: { value: 1 }, cT: { value: new T.Color(mus ? '#ccb899' : x.c || b) }, sss: { value: new T.Color(x.sss || (bone ? '#5a3a1c' : cart ? '#30443c' : '#7a1410')) } };
+  if (dk) Object.assign(u, { dK: dk, dC: { value: new T.Color('#fff') }, dP: { value: new T.Vector4(0, .4, 0, 1) }, dI: { value: 0 } });
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, u);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 aux;attribute float ex;varying vec2 vAux;varying float vEx;varying vec3 vO;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvAux=aux;vEx=ex;vO=position;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + GLSL + 'uniform vec3 cA,cB,cT,sss;uniform float fq,bp,glow,ms;varying vec2 vAux;varying float vEx;varying vec3 vO;uniform mat3 normalMatrix;float hgt;vec3 grd;')
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + GLSL + 'uniform vec3 cA,cB,cT,sss;uniform float fq,bp,glow,ms;' + (dk ? 'uniform float dK,dI;uniform vec3 dC;uniform vec4 dP;' : '') + 'varying vec2 vAux;varying float vEx;varying vec3 vO;uniform mat3 normalMatrix;float hgt;vec3 grd;')
       .replace('#include <color_fragment>', `
 float lod=clamp(1.6-length(fwidth(vO))*fq*1.1,0.,1.);
 float n1=vn(vO*fq*.16);
@@ -59,25 +62,30 @@ ${mus ? `float st=vn(vec3(vEx*520.*ms,vO.y*9.,vO.x*9.)),sf=vn(vec3(vEx*1500.*ms,
 vec3 cc=mix(cB,cA,.25+.55*n1+.5*(st-.35));cc=mix(cc,cT*(.82+.3*st),vAux.y);hgt=(st*.7+sf*.5*lod)*.0011;` : `
 vec4 d2=vd(vO*fq),d3=vd(vO*fq*2.7);float n2=d2.x;grd=(d2.yzw*.6+d3.yzw*1.08)*bp*lod*.30;
 vec3 cc=mix(cB,cA,smoothstep(.15,.8,n1*.62+n2*.38*lod+.12));cc=mix(cc,cT*(.85+.3*n1),${k === 'bone' || !Array.isArray(k) || !k[4]?.c ? '0.' : 'vAux.y'});`}
-diffuseColor.rgb=cc*mix(sss*1.1+.10,vec3(1.),pow(vAux.x,.8));`)
+diffuseColor.rgb=cc*mix(sss*1.1+.10,vec3(1.),pow(vAux.x,.8));${dk ? `
+vec3 dc=dC;if(dI>0.){float nd=abs(dot(normalize(vNormal),normalize(vViewPosition)));vec3 ir=.5+.5*cos(6.2832*(vec3(0.,.33,.67)+(1.-nd)*.85+vO.y*1.5+vO.x*1.1));dc=mix(dC,dC*(.42+.72*ir),dI);}
+diffuseColor.rgb=mix(diffuseColor.rgb,dc*(.86+.26*n1)*mix(.30,1.,pow(vAux.x,1.3)),dK);${mus ? 'hgt' : 'grd'}*=mix(1.,dP.w,dK);` : ''}`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
 ${mus ? '' : 'vec3 gv=normalMatrix*grd;normal=normalize(normal-(gv-dot(gv,normal)*normal));'}
 ${mus ? '' : '//'}{vec3 px=dFdx(-vViewPosition),py=dFdy(-vViewPosition);vec3 r1=cross(py,normal),r2=cross(normal,px);float d=dot(px,r1);vec3 g=sign(d)*(dFdx(hgt)*r1+dFdy(hgt)*r2);normal=normalize(abs(d)*normal-g);}`)
       .replace('#include <aomap_fragment>', `
 float ao=vAux.x;reflectedLight.indirectDiffuse*=ao;reflectedLight.indirectSpecular*=ao*ao;reflectedLight.directDiffuse*=mix(.35,1.,ao);reflectedLight.directSpecular*=ao;
-float nv=clamp(dot(normal,normalize(vViewPosition)),0.,1.);reflectedLight.indirectDiffuse+=${bone || cart ? '.10' : '.55'}*sss*cA*pow(1.-nv,2.)*ao;reflectedLight.indirectDiffuse+=glow*cA*(.10+.9*pow(1.-nv,2.));`);
+float nv=clamp(dot(normal,normalize(vViewPosition)),0.,1.);reflectedLight.indirectDiffuse+=${bone || cart ? '.10' : '.55'}*sss*cA*pow(1.-nv,2.)*ao${dk ? '*(1.-dK)' : ''};reflectedLight.indirectDiffuse+=glow*cA*(.10+.9*pow(1.-nv,2.));`);
+    if (dk) s.fragmentShader = s.fragmentShader.replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,dP.y,dK);').replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor=mix(metalnessFactor,dP.x,dK);')
+      .replace('#include <opaque_fragment>', 'if(dP.z>0.){float lu=dot(totalSpecular,vec3(.33));float eg=pow(1.-nv,1.4);diffuseColor.a*=mix(1.,clamp(dP.z*(.42+1.5*eg)+lu*1.2,0.,1.),dK);outgoingLight=mix(outgoingLight,outgoingLight*mix(vec3(1.),dC*.9,eg)+lu*.6,dK);}\n#include <opaque_fragment>');
   };
-  m.customProgramCacheKey = () => (mus ? 'mus' : bone || cart ? 'bone' : x.c ? 'orgc' : 'org');
+  m.customProgramCacheKey = () => (mus ? 'mus' : bone || cart ? 'bone' : x.c ? 'orgc' : 'org') + (dk ? 'D' : '');
   return m;
 }
 export function skin() {
-  const skinU = { op: { value: 1 }, leg: { value: 0 }, tint: { value: new T.Color('#ecbb9c') }, deep: { value: new T.Color('#b9755a') }, solid: { value: 0 } };
+  const skinU = { op: { value: 1 }, leg: { value: 0 }, tint: { value: new T.Color('#ecbb9c') }, deep: { value: new T.Color('#b9755a') }, solid: { value: 0 }, dK: { value: 0 }, dT: { value: new T.Color('#fff') }, dD: { value: new T.Color('#888') }, dP: { value: new T.Vector4(0, .4, 0, 1) }, dI: { value: 0 } };
   return new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: skinU,
     vertexShader: 'attribute vec2 aux;varying vec3 N,V;varying float ao,y;void main(){vec4 p=modelViewMatrix*vec4(position,1.);N=normalize(normalMatrix*normal);V=normalize(-p.xyz);ao=aux.x;y=position.y;gl_Position=projectionMatrix*p;}',
-    fragmentShader: `varying vec3 N,V;varying float ao,y;uniform float op,leg,solid;uniform vec3 tint,deep;
+    fragmentShader: `varying vec3 N,V;varying float ao,y;uniform float op,leg,solid;uniform vec3 tint,deep,dT,dD;uniform float dK,dI;uniform vec4 dP;
 void main(){vec3 n=normalize(N),v=normalize(V);float f=1.-clamp(dot(n,v),0.,1.);float l=.5+.5*dot(n,normalize(vec3(-.45,.72,.62)));float r=pow(clamp(dot(n,normalize(vec3(.75,.35,-.35))),0.,1.),2.);
 vec3 h=normalize(v+normalize(vec3(-.45,.72,.62)));float sp=pow(max(dot(n,h),0.),38.);
 vec3 c=mix(deep*.62,tint*1.12,l*l)*mix(.55,1.,ao)+vec3(1.,.86,.74)*r*.28+sp*.32;
+  if(dK>0.){vec3 q=reflect(-v,n);float e=smoothstep(-1.,1.05,q.y+.18*sin(q.x*3.1)),w=smoothstep(.3,.95,q.y)*.5+smoothstep(.35,1.,-q.x)*.22;vec3 ir=.5+.5*cos(6.2832*(vec3(0.,.33,.67)+f*.85+y*1.5)),iw=mix(vec3(1.),.45+.72*ir,dI);vec3 g=iw*mix(dD,dT,mix(l*l*.9+.18,e,dP.x))*mix(.55,1.,ao)+mix(vec3(1.),dT,dP.x*.6)*(w*dP.x+sp*(.25+dP.x*.5));c=mix(c,g,dK);}
 float lg=leg*(1.-smoothstep(.40,.50,y));float a=max(.12+.86*pow(f,1.4),max(lg*.93,solid));a=max(a,sp*.5);gl_FragColor=vec4(c,a*mix(op,1.,lg*step(.01,op)));
 #include <colorspace_fragment>
 }` });
@@ -118,10 +126,10 @@ export async function createBody(canvas, { progress = () => {}, base = './' } = 
   const pm = new T.PMREMGenerator(R); S.environment = pm.fromScene(new RoomEnvironment(), .03).texture; S.environmentIntensity = .62; pm.dispose();
   const key = new T.DirectionalLight('#fff4e6', 2.3), rim = new T.DirectionalLight('#cfe8ff', 1.5); key.position.set(-1.4, 2.2, 2.4); rim.position.set(1.8, 1.0, -1.6); S.add(key, rim);
 
-  const skinMat = skin(), skinU = skinMat.uniforms;
+  const skinMat = skin(), skinU = skinMat.uniforms, DK = { value: 0 }; skinU.dK = DK; let DF = null, EX = null, dressOn = false;   // DF: 着せかえの決め方（部品の名前と、もとの色から、色と質感を返す）
   const P = {};
   for (const [name, g] of Object.entries(decode(J, buf))) {
-    const mat = name === 'skin' ? skinMat : material(name), mesh = new T.Mesh(g, mat), pre = new T.Mesh(g, new T.MeshBasicMaterial({ colorWrite: false, transparent: true })); mesh.name = name; pre.visible = false; root.add(pre, mesh);
+    const mat = name === 'skin' ? skinMat : material(name, DK), mesh = new T.Mesh(g, mat), pre = new T.Mesh(g, new T.MeshBasicMaterial({ colorWrite: false, transparent: true })); mesh.name = name; pre.visible = false; root.add(pre, mesh);
     P[name] = { mesh, pre, mat, o: 1, to: 1, box: g.boundingBox };
   }
   progress(.96);
@@ -134,7 +142,8 @@ export async function createBody(canvas, { progress = () => {}, base = './' } = 
   // 筋肉や骨を1つずつ選ぶときの部品。左側の形を、左右の両方にする
   const EACH = {}, MID = /^([avns]_.*|m_(dia|abs)|b_(fro|par|tem|occ|fac|mand|cerv|thor|lumb|sacr))$/, mine = n => n[1] === '_';
   function both(g) { const p = g.attributes.position, N = p.count, o = new T.BufferGeometry(); for (const n in g.attributes) { const a = g.attributes[n], z = a.itemSize, D = new Float32Array(N * z * 2); for (let i = 0; i < N; i++) for (let k = 0; k < z; k++) { const x = a.getComponent(i, k); D[i * z + k] = x; D[(N + i) * z + k] = k === 0 && (n === 'position' || n === 'normal') ? -x : x; } o.setAttribute(n, new T.BufferAttribute(D, z)); } const q = g.index, I = new Uint32Array(q.count * 2); for (let i = 0; i < q.count; i += 3) { const a = q.getX(i), b = q.getX(i + 1), c = q.getX(i + 2); I.set([a, b, c], i); I.set([N + a, N + c, N + b], q.count + i); } o.setIndex(new T.BufferAttribute(I, 1)); o.computeBoundingBox(); o.boundingSphere = o.boundingBox.getBoundingSphere(new T.Sphere()); return o; }
-  function put(n, G) { if (P[n]) return; const g = MID.test(n) ? G : both(G), mat = n[0] === 's' ? spotMat(g, n) : material(n), mesh = new T.Mesh(g, mat), pre = new T.Mesh(g, new T.MeshBasicMaterial({ colorWrite: false, transparent: true })); mesh.name = n; pre.visible = mesh.visible = false; root.add(pre, mesh); P[n] = { mesh, pre, mat, o: 0, to: 0, box: g.boundingBox }; }
+  function put(n, G) { if (P[n]) return; const g = MID.test(n) ? G : both(G), mat = n[0] === 's' ? spotMat(g, n) : material(n, DK), mesh = new T.Mesh(g, mat), pre = new T.Mesh(g, new T.MeshBasicMaterial({ colorWrite: false, transparent: true })); mesh.name = n; pre.visible = mesh.visible = false; root.add(pre, mesh); P[n] = { mesh, pre, mat, o: 0, to: 0, box: g.boundingBox }; wear(n); }
+  function wear(n) { const p = P[n]; if (!DF || !p || n[0] === 's' && mine(n)) return; const u = n === 'skin' ? skinU : p.mat.userData.u, k = kindOf(n), d = DF(n, Array.isArray(k) ? k[0] : k); if (n === 'skin') { u.dT.value.set(d.c); u.dD.value.set(d.d); } else u.dC.value.set(d.c); u.dP.value.set(...d.p); u.dI.value = d.i || 0; p.gl = n === 'skin' ? 0 : d.p[2]; }
   function look() {                                               // それぞれの濃さを決める
     const f = sel && (EACH[sel] || ORGAN[sel]), on = new Set(f?.parts), mus = layer === 'muscle' && !f, bone = layer === 'bone' && !f, ves = layer === 'vessel' && !f, skn = f ? f.kind === 's' : layer === 'skin', nrv = layer === 'nerve' && !f, NV = ['brain', 'cereb', 'stem'], TUBE = ['artery', 'vein', 'wart', 'wvein'], HRT = ['heart', 'coronary', 'cveins', 'pulart', 'pulvein'];
     for (const [n, p] of Object.entries(P)) {
@@ -175,11 +184,13 @@ export async function createBody(canvas, { progress = () => {}, base = './' } = 
   function step(dt) {
     const k = still ? 1 : 1 - Math.exp(-dt * 5.2); let mv = 0;
     for (const n in go) { if (n === 'leg' || n === 'solid') continue; const d = go[n] - st[n]; if (Math.abs(d) > 1e-4) { st[n] = L3(st[n], go[n], k); mv = 1; } else st[n] = go[n]; }
+    const dt1 = DF && dressOn ? 1 : 0; if (Math.abs(dt1 - DK.value) > .003) { DK.value = L3(DK.value, dt1, k); mv = 1; } else DK.value = dt1;
+    if (EX) { EX.u.value = DK.value; EX.group.visible = DK.value > .004 && !(sel && !dressOn && DK.value < .02) && EX.only.includes(layer); }
     const lg = skinU.leg.value; if (Math.abs((go.leg || 0) - lg) > .004) { skinU.leg.value = L3(lg, go.leg || 0, k); mv = 1; } else skinU.leg.value = go.leg || 0; const sd = skinU.solid.value; if (Math.abs((go.solid || 0) - sd) > .004) { skinU.solid.value = L3(sd, go.solid || 0, k); mv = 1; } else skinU.solid.value = go.solid || 0;
     for (const [n, p] of Object.entries(P)) {
       if (Math.abs(p.to - p.o) > .004) { p.o = L3(p.o, p.to, k); mv = 1; } else p.o = p.to;
       if (n === 'skin') { skinU.op.value = p.o; p.mesh.visible = p.pre.visible = p.o > .01; p.pre.renderOrder = 39; p.mesh.renderOrder = 40; continue; }
-      const full = p.o > .985; p.mesh.visible = p.o > .008; const gone = p.to < .008 && !full; p.pre.visible = p.mesh.visible && !full && !gone; p.mat.depthWrite = !gone; /* 消えていく途中のものは、皮膚を隠さない */ p.mat.transparent !== !full && (p.mat.transparent = !full, p.mat.needsUpdate = true); p.mat.opacity = full ? 1 : p.o; const ro = full ? 0 : n[0] === 's' && mine(n) ? 44 : order[n] || 10; p.mesh.renderOrder = ro + .5; p.pre.renderOrder = ro;
+      const glass = p.gl && DK.value > .004, full = p.o > .985 && !glass; p.mesh.visible = p.o > .008; const gone = p.to < .008 && !full; p.pre.visible = p.mesh.visible && !full && !gone; p.mat.depthWrite = !gone; /* 消えていく途中のものは、皮膚を隠さない */ p.mat.transparent !== !full && (p.mat.transparent = !full, p.mat.needsUpdate = true); p.mat.opacity = full ? 1 : p.o; const ro = full ? 0 : n[0] === 's' && mine(n) ? 44 : order[n] || 10; p.mesh.renderOrder = ro + .5; p.pre.renderOrder = ro; if (glass) { p.box.getCenter(v3).applyMatrix4(root.matrixWorld); const z = 12 - v3.distanceTo(cam.position); p.pre.renderOrder = z; p.mesh.renderOrder = z + .0005; }
       const u = p.mat.userData.u; if (u && Math.abs((p.gto || 0) - u.glow.value) > .003) { u.glow.value = L3(u.glow.value, p.gto || 0, k); mv = 1; }
     }
     return mv;
@@ -222,12 +233,23 @@ export async function createBody(canvas, { progress = () => {}, base = './' } = 
     project(id) { const a = (EACH[id] || ORGAN[id]).at; v3.set(...a).applyMatrix4(root.matrixWorld).project(cam); return [(v3.x + 1) / 2 * W, (1 - v3.y) / 2 * H]; },
     focus(id, r, back) { if (id !== sel) { zoom = 1; if (!id) { const h = back ? Math.PI : 0; go.yaw = h + Math.round((go.yaw - h) / (2 * Math.PI)) * 2 * Math.PI; go.pitch = .03; } } sel = id; rect = r || null; look(); frame(); },
     layer(m) { if (m === layer) return; layer = m; look(); }, get back() { return Math.cos(st.yaw) < 0; }, has: id => !!(EACH[id] && EACH[id].ready || ORGAN[id]), at(D) { for (const [id, d] of Object.entries(D)) EACH[id] ||= { kind: id[0], at: d.at, parts: [], ctx: d.ctx }; },
+    shot({ w, h, fit, yaw = 0, pitch = .03, scale = 1 }) {       // いまの着せかえの体を、すけた背景の絵にする（記録カード用）
+      const kW = W, kH = H, ks = { ...st }, kg = { ...go }, kz = zoom, kl = layer, ke = sel, kr = rect, kd = dressOn, kk = DK.value, ko = Object.entries(P).map(([n, p]) => [p, p.o, p.gto || 0, p.mat.userData?.u?.glow.value || 0]);
+      sel = null; layer = 'organ'; zoom = 1; dressOn = true; W = w; H = h; look(); R.setPixelRatio(scale); R.setSize(w, h, false); rect = { x: 0, y: h * .02, w, h: h * .96 }; go.yaw = yaw; frame(); go.yaw = yaw; go.pitch = pitch; if (fit === 'bust') { go.tx = 0; go.ty = 1.31; go.tz = 0; go.w = .56; go.h = .72; } go.leg = 0; go.solid = 0; Object.assign(st, go); for (const p of Object.values(P)) p.o = p.to; DK.value = DF ? 1 : 0; skinU.leg.value = 0; skinU.solid.value = 0; step(1); place(); step(1); R.render(S, cam);
+      const c = document.createElement('canvas'); c.width = canvas.width; c.height = canvas.height; c.getContext('2d').drawImage(canvas, 0, 0);
+      W = kW; H = kH; zoom = kz; layer = kl; sel = ke; rect = kr; dressOn = kd; DK.value = kk; look(); Object.assign(st, ks); Object.assign(go, kg); ko.forEach(([p, o]) => { p.o = o; }); res1(dpr()); step(0); draw(); dirty = true; return c;
+    },
+    still(g, w, h) {                                 // 体とは別の物（花わくなど）を、同じ光で1枚の絵にする
+      const q = new T.Scene(), c = new T.OrthographicCamera(-w / 2, w / 2, h / 2, -h / 2, -900, 900), k = key.clone(), m = rim.clone(), o = document.createElement('canvas'); q.environment = S.environment; q.environmentIntensity = S.environmentIntensity; q.add(k, m, g); R.setPixelRatio(1); R.setSize(w, h, false); R.render(q, c); o.width = w; o.height = h; o.getContext('2d').drawImage(canvas, 0, 0); res1(dpr()); draw(); dirty = true; return o;
+    },
+    icon(at, sz, yaw, pit, solid) { Object.assign(go, { tx: at[0], ty: at[1], tz: at[2], w: sz, h: sz, rx: .5, ry: .5, rw: 1, rh: 1, yaw, pitch: pit, solid }); Object.assign(st, go); for (let i = 0; i < 90; i++) step(.05); dirty = true; },   // アイコンの絵を描くときだけ使う
+    dress(f, ex) { if (ex !== EX && (f || !EX)) { if (EX) root.remove(EX.group); EX = ex || null; if (EX) root.add(EX.group); } DF = f; if (f) for (const n in P) wear(n); dirty = true; }, dressed(b) { if (b !== dressOn) { dressOn = b; dirty = true; } },
     over(o) { if (o.v === OV.v && o.n === OV.n) return; OV = o; look(); },
     nerves(G) { for (const n in G) if (n[0] === 'n' && mine(n)) put(n, G[n]); look(); },   // 内臓の画面にも、神経を重ねる
     each(D, G) { for (const [id, d] of Object.entries(D)) { const b = new T.Box3(); for (const n of [...d.part, ...(d.area || [])]) { if (!P[n] && !G[n]) throw new Error('part ' + n); put(n, G[n]); if (!d.part.includes(n)) continue; const q = (G[n] || P[n].mesh.geometry).attributes.position; if (d.one) for (let i = 0; i < q.count; i += 3) { if (q.getX(i) * d.one > .02) b.expandByPoint(v3.fromBufferAttribute(q, i)); } else b.union(G[n] ? G[n].boundingBox : P[n].box); } if (d.box) b.set(new T.Vector3(...d.box[0]), new T.Vector3(...d.box[1])); EACH[id] = { kind: id[0], at: d.at, ctx: d.ctx, area: new Set(d.area), ao: d.ao, parts: d.part, main: d.part, view: d.vw, fit: d.vw[2], box: [b.min.toArray(), b.max.toArray()], ready: 1 }; } look(); }, turn() { go.yaw += Math.PI; dirty = true; }, get sel() { return sel; },
     size(w, h) { W = Math.max(1, w); H = Math.max(1, h); low = false; slow = 0; res1(dpr()); frame(); },
     run(b) { alive = b; dirty = true; }, tap(f) { tap = f; }, frame(f) { onFrame = f; }, snap() { const s = still; for (let i = 0; i < 90; i++) step(.05); draw(); return s; }, view(y, p) { go.yaw = st.yaw = y; go.pitch = st.pitch = p; dirty = true; },
-    canvas, R, geo: n => P[n]?.mesh.geometry,
+    canvas, R, P, geo: n => P[n]?.mesh.geometry,
   };
   look(); frame(); Object.assign(st, go); for (const p of Object.values(P)) p.o = p.to; step(1); requestAnimationFrame(loop); progress(1); return api;
 }

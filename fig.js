@@ -1,7 +1,7 @@
 // 用語と解説の3D。場面は figs.js / figs2.js にある。ここは描く道具（人・手・血管・細胞・粒・臓器・ラベルなど）
-import * as T from './three.module.min.js?v=6e074891';
-import { decode, material, tissue, skin, spotMat, GLSL } from './body.js?v=6e074891';
-import { load as loadHuman, Person, armOnly, eyeTex, eyeGeo } from './human.js?v=6e074891';
+import * as T from './three.module.min.js?v=6d5cc5ed';
+import { decode, material, tissue, skin, spotMat, GLSL } from './body.js?v=6d5cc5ed';
+import { load as loadHuman, Person, armOnly, eyeTex, eyeGeo } from './human.js?v=6d5cc5ed';
 
 const { sin, cos, PI, max, min, abs, exp, hypot, floor, round } = Math, v = (a, b, c) => Array.isArray(a) ? new T.Vector3(...a) : new T.Vector3(a, b, c), UP = new T.Vector3(0, 1, 0), col = c => new T.Color(c), dk = (c, k = .7) => '#' + col(c).multiplyScalar(k).getHexString();
 export const C = { art: '#b8302a', vein: '#3b5c9f', wall: '#d98a7d', water: '#3f9fe6', alb: '#e9b93a', cell: '#f0c6ae', fat: '#efcb72', clot: '#5b1116', rbc: '#b4211e', co2: '#6d7f8d', o2: '#ff5a4a', germ: '#5a9a52', bone: '#e4d8bd', skin: '#e8b795', cloth: '#9ccbd0', nerve: '#efcf6a', red: '#e0403f', teal: '#1f9d94', sugar: '#ffffff', nh3: '#8f56b8', urine: '#e8b93f', steel: '#c9d2d6', pink: '#f08fa6', dark: '#23343a', wood: '#c99a66' };
