@@ -34,5 +34,5 @@ export function page(c) {
     try { if (window.claude?.use) { const d = await window.claude.use('downloads'); if (d) { await d.save({ filename: name, data: blob }); say('画像を保存しました。'); return; } } } catch { say('保存しませんでした。上の画像を長押ししても保存できます。'); return; }
     const f = new File([blob], name, { type: 'image/png' }); if (navigator.canShare?.({ files: [f] })) { try { await navigator.share({ files: [f] }); return; } catch (e) { if (e.name === 'AbortError') return; } }
     const a = document.createElement('a'); a.href = url; a.download = name; document.body.append(a); a.click(); a.remove(); say('保存を始めました。見つからないときは、上の画像を長押しして（パソコンは右クリックで）保存してください。'); };
-  draw();
+  draw(); c.ready?.then(b => { if (b && id('#kimg')) draw(); });   // 体の3Dがあとからできたら、もう一度描く
 }

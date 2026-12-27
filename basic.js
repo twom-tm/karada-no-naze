@@ -1,4 +1,4 @@
-import { PL3, PF, PA } from './patho.js?v=6d5cc5ed';
+import { PL3, PF, PA } from './patho.js?v=be92b153';
 // 臓器ごとの 解剖学（a：つくり）と 生理学（f：はたらき）
 // s: [図の名前（null は、からだ全体の3D）, 見出し, 説明]   g: 表   qs: [正解が先頭]
 const q = (q, ...c) => ({ q, c });
