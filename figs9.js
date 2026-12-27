@@ -1,7 +1,7 @@
 // 皮膚の3Dの場面。皮膚の断面のかたまり（block）と、体の表面を使う
-import { C, once, nz, lumpy, MOL } from './fig.js';
-import { b, need, pose, rs } from './figs.js';
-import { slab } from './figs4.js';
+import { C, once, nz, lumpy, MOL } from './fig.js?v=463e81eb';
+import { b, need, pose, rs } from './figs.js?v=463e81eb';
+import { slab } from './figs4.js?v=463e81eb';
 const { sin, cos, PI, max, min, abs, exp, hypot, floor } = Math;
 const flow = (K, g, p, n, c, r, v = .16, o = {}) => K.swarm(n, 'ball', c, (i, t) => { const u = (i / n + t * v) % 1, k = u * (p.length - 1), j = min(p.length - 2, floor(k)), f = k - j; return [0, 1, 2].map(a => p[j][a] + (p[j + 1][a] - p[j][a]) * f).concat(r * min(1, 12 * u, 12 * (1 - u))); }, { ro: 46, glow: .35, ...o }, g);
 const EP = '#dcaa8b', DE = '#e59f90', FA = '#f0cf86', LAY = [[EP, .10], ['#b96f5e', .135], [DE, .58], [FA, 1.6]], MU = [[EP, .08], ['#b96f5e', .11], [DE, .36], [FA, .86], ['#ab4036', 2.2]];

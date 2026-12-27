@@ -1,6 +1,6 @@
 // 3Dの人体。臓器の表示・回転・拡大・選択をまとめた部品
-import * as T from './three.module.min.js';
-import { RoomEnvironment } from './RoomEnvironment.js';
+import * as T from './three.module.min.js?v=463e81eb';
+import { RoomEnvironment } from './RoomEnvironment.js?v=463e81eb';
 
 /* ---------- 選べる部位（parts: 光らせる部品、at: 線を引く場所） ---------- */
 export const ORGAN = {
