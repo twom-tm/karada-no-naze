@@ -1,6 +1,6 @@
 // 神経の3Dの場面。micro-nrv.json（n_…=神経）と micro-sen.json（s_n…=感覚の受けもち）を使う
-import { C } from './fig.js?v=be92b153';
-import { b, need, pose, rs } from './figs.js?v=be92b153';
+import { C } from './fig.js?v=390f267e';
+import { b, need, pose, rs } from './figs.js?v=390f267e';
 const { sin, cos, PI, max, min, abs, exp, floor } = Math, L = x => x > 0, D = PI / 180;
 const nv = (f, m = ['nrv']) => need({ m }, b(f)), ns = f => nv(f, ['nrv', 'sen']);
 const at = (p, u) => { const k = u * (p.length - 1), j = min(p.length - 2, floor(k)), f = k - j; return [0, 1, 2].map(a => p[j][a] + (p[j + 1][a] - p[j][a]) * f); };

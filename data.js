@@ -1,4 +1,4 @@
-import { PT, PORG } from './patho.js?v=be92b153';
+import { PT, PORG } from './patho.js?v=390f267e';
 // 解説・問題・用語。文の中の {用語} は、押すと意味が出る。{表示|用語} とも書ける。
 // 問題の選択肢は、いちばん上が正解（画面ではならべかえて出す）。[選択肢, なぜ正しいか／なぜ違うか]
 export const ORGANS = [
@@ -482,6 +482,7 @@ export const WORDS = [
 
 // 参考にした資料
 export const SOURCES = [
+  ['薬の名前：「薬価基準収載品目リスト」令和8年12月15日適用（厚生労働省。2026年12月28日に利用）を加工して作成。説明は、このアプリで書きました', 'https://www.mhlw.go.jp/topics/2026/04/tp20260401-01.html'],
   ['高血圧管理・治療ガイドライン2025（Minds）', 'https://minds.jcqhc.or.jp/summary/c00890/'],
   ['糖尿病の検査の基準（厚生労働省 健康日本21アクション支援システム）', 'https://kennet.mhlw.go.jp/information/information/metabolic/m-05-002.html'],
   ['低血糖の対応（富山県）', 'https://www.pref.toyama.jp/documents/3939/01433441.pdf'],

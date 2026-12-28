@@ -1,7 +1,7 @@
 // 過去問（一般・状況設定）の解説で使う3Dの場面
-import { C, PRO, merge, aux, lumpy, once, nz, MOL } from './fig.js?v=be92b153';
-import { b, pose, need, rs, HEAD, BRAIN, membrane, alveoli, pee } from './figs.js?v=be92b153';
-import { wrap, romper, bone } from './figs3.js?v=be92b153';
+import { C, PRO, merge, aux, lumpy, once, nz, MOL } from './fig.js?v=390f267e';
+import { b, pose, need, rs, HEAD, BRAIN, membrane, alveoli, pee } from './figs.js?v=390f267e';
+import { wrap, romper, bone } from './figs3.js?v=390f267e';
 const { sin, cos, PI, max, min, abs, exp, hypot, floor } = Math;
 const path = (K, g, p, n, c, r, { g: sh = 'ball', v = .18, ...o } = {}) => K.swarm(n, sh, c, (i, t) => { const u = (i / n + t * v) % 1, k = u * (p.length - 1), j = min(p.length - 2, floor(k)), f = k - j; return [0, 1, 2].map(a => p[j][a] + (p[j + 1][a] - p[j][a]) * f).concat(r * min(1, 12 * u, 12 * (1 - u))); }, { ro: 46, ...o }, g);
 // 断面の見える、組織のかたまり。f(x,z)=えぐれの深さ、lay=[色, 深さ]…

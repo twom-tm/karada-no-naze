@@ -1,7 +1,7 @@
 // 製剤・薬の動きの3D（とかす・運ぶ・作る・はかる）。形は micro-form.json / micro-drug*.json
-import { C, MOL, PRO, protein, merge, once, dk, aux, lumpy, paint, M4, aim, rod, tinyS, midS, nz } from './fig.js?v=be92b153';
-import { b, need, rs, ga, drop, membrane, stroma, vessel, body, gwall, pose, SIT, stage } from './figs.js?v=be92b153';
-import { D, P, pl, cyto, mole, ion, HL, sign, plot, dna, bacCut, virus } from './figs10.js?v=be92b153';
+import { C, MOL, PRO, protein, merge, once, dk, aux, lumpy, paint, M4, aim, rod, tinyS, midS, nz } from './fig.js?v=390f267e';
+import { b, need, rs, ga, drop, membrane, stroma, vessel, body, gwall, pose, SIT, stage } from './figs.js?v=390f267e';
+import { D, P, pl, cyto, mole, ion, HL, sign, plot, dna, bacCut, virus } from './figs10.js?v=390f267e';
 const { sin, cos, PI, max, min, abs, exp, hypot, floor, round, sqrt } = Math;
 const WHITE = ['#f7f6f1', '#dedbd0', 14, .25, { c: '#efece2', rough: .8, coat: .05 }], GLASS = K => K.film('#eef8fa', { lo: .10, hi: .85, rough: .04, side: 2 }), STEEL = K => K.mt('#cfd8dc', { metal: .75, rough: .26 });
 // ガラスの容器と中の液

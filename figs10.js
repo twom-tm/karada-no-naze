@@ -1,6 +1,6 @@
 // 薬理・病態の3D（薬がどこに効くか）。分子の形は micro-drug.json / micro-drug2.json（build3d/micro_drug.py で作成）
-import { C, MOL, PRO, protein, merge, once, dk, aux, lumpy, paint, M4, aim, rod, tinyS, midS, nz, fontFace } from './fig.js?v=be92b153';
-import { b, need, rs, ga, beat, drop, membrane, stroma, vessel, ghost, body, HEAD, BRAIN, HEART, HP, HO, beatH, gwall, loop, pose, SIT, stage } from './figs.js?v=be92b153';
+import { C, MOL, PRO, protein, merge, once, dk, aux, lumpy, paint, M4, aim, rod, tinyS, midS, nz, fontFace } from './fig.js?v=390f267e';
+import { b, need, rs, ga, beat, drop, membrane, stroma, vessel, ghost, body, HEAD, BRAIN, HEART, HP, HO, beatH, gwall, loop, pose, SIT, stage } from './figs.js?v=390f267e';
 const { sin, cos, PI, max, min, abs, exp, hypot, floor, round, sqrt } = Math;
 export const D = (a, f) => need({ m: a }, f);
 export const P = (c, o = {}) => [c, dk(c, .60), 12, .3, { coat: .5, ...o }];                  // たんぱく質の色

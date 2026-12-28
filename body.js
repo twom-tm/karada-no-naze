@@ -1,6 +1,6 @@
 // 3Dの人体。臓器の表示・回転・拡大・選択をまとめた部品
-import * as T from './three.module.min.js?v=be92b153';
-import { RoomEnvironment } from './RoomEnvironment.js?v=be92b153';
+import * as T from './three.module.min.js?v=390f267e';
+import { RoomEnvironment } from './RoomEnvironment.js?v=390f267e';
 
 /* ---------- 選べる部位（parts: 光らせる部品、at: 線を引く場所） ---------- */
 export const ORGAN = {
@@ -233,11 +233,12 @@ export async function createBody(canvas, { progress = () => {}, base = './' } = 
     project(id) { const a = (EACH[id] || ORGAN[id]).at; v3.set(...a).applyMatrix4(root.matrixWorld).project(cam); return [(v3.x + 1) / 2 * W, (1 - v3.y) / 2 * H]; },
     focus(id, r, back) { if (id !== sel) { zoom = 1; if (!id) { const h = back ? Math.PI : 0; go.yaw = h + Math.round((go.yaw - h) / (2 * Math.PI)) * 2 * Math.PI; go.pitch = .03; } } sel = id; rect = r || null; look(); frame(); },
     layer(m) { if (m === layer) return; layer = m; look(); }, get back() { return Math.cos(st.yaw) < 0; }, has: id => !!(EACH[id] && EACH[id].ready || ORGAN[id]), at(D) { for (const [id, d] of Object.entries(D)) EACH[id] ||= { kind: id[0], at: d.at, parts: [], ctx: d.ctx }; },
-    shot({ w, h, fit, yaw = 0, pitch = .03, scale = 1 }) {       // いまの着せかえの体を、すけた背景の絵にする（記録カード用）
+    shot({ w, h, fit, yaw = 0, pitch = .03, scale = 1, dress, after }) {   // dress: { f, ex } をわたすと、そのときだけ別の着せかえで写す
+      const kf = DF, kx = EX, swap = x => { if (x !== EX) { if (EX) root.remove(EX.group); EX = x || null; if (EX) root.add(EX.group); } }; if (dress) { swap(dress.ex); DF = dress.f || null; if (DF) for (const n in P) wear(n); }       // いまの着せかえの体を、すけた背景の絵にする（記録カード用）
       const kW = W, kH = H, ks = { ...st }, kg = { ...go }, kz = zoom, kl = layer, ke = sel, kr = rect, kd = dressOn, kk = DK.value, ko = Object.entries(P).map(([n, p]) => [p, p.o, p.gto || 0, p.mat.userData?.u?.glow.value || 0]);
       sel = null; layer = 'organ'; zoom = 1; dressOn = true; W = w; H = h; look(); R.setPixelRatio(scale); R.setSize(w, h, false); rect = { x: 0, y: h * .02, w, h: h * .96 }; go.yaw = yaw; frame(); go.yaw = yaw; go.pitch = pitch; if (fit === 'bust') { go.tx = 0; go.ty = 1.31; go.tz = 0; go.w = .56; go.h = .72; } go.leg = 0; go.solid = 0; Object.assign(st, go); for (const p of Object.values(P)) p.o = p.to; DK.value = DF ? 1 : 0; skinU.leg.value = 0; skinU.solid.value = 0; step(1); place(); step(1); R.render(S, cam);
       const c = document.createElement('canvas'); c.width = canvas.width; c.height = canvas.height; c.getContext('2d').drawImage(canvas, 0, 0);
-      W = kW; H = kH; zoom = kz; layer = kl; sel = ke; rect = kr; dressOn = kd; DK.value = kk; look(); Object.assign(st, ks); Object.assign(go, kg); ko.forEach(([p, o]) => { p.o = o; }); res1(dpr()); step(0); draw(); dirty = true; return c;
+      W = kW; H = kH; zoom = kz; layer = kl; sel = ke; rect = kr; dressOn = kd; DK.value = kk; if (dress) { swap(kx); DF = kf; if (DF) for (const n in P) wear(n); after?.(); } look(); Object.assign(st, ks); Object.assign(go, kg); ko.forEach(([p, o]) => { p.o = o; }); res1(dpr()); step(0); draw(); dirty = true; return c;
     },
     still(g, w, h) {                                 // 体とは別の物（花わくなど）を、同じ光で1枚の絵にする
       const q = new T.Scene(), c = new T.OrthographicCamera(-w / 2, w / 2, h / 2, -h / 2, -900, 900), k = key.clone(), m = rim.clone(), o = document.createElement('canvas'); q.environment = S.environment; q.environmentIntensity = S.environmentIntensity; q.add(k, m, g); R.setPixelRatio(1); R.setSize(w, h, false); R.render(q, c); o.width = w; o.height = h; o.getContext('2d').drawImage(canvas, 0, 0); res1(dpr()); draw(); dirty = true; return o;

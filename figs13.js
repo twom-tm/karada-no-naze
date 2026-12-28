@@ -1,8 +1,8 @@
 // 病理学の3Dの場面（がん・感染・血液・関節・腎臓・心の病気など）
-import { C, PRO, protein, merge, M4, midS, tinyS, once, lumpy, aux, nz } from './fig.js?v=be92b153';
-import { b, need, pose, rs, vessel, ga, beat, gwall, HEAD, BRAIN, ghost, pee } from './figs.js?v=be92b153';
-import { split, bslab, LOBE } from './figs6.js?v=be92b153';
-import { D, pl } from './figs10.js?v=be92b153';
+import { C, PRO, protein, merge, M4, midS, tinyS, once, lumpy, aux, nz } from './fig.js?v=390f267e';
+import { b, need, pose, rs, vessel, ga, beat, gwall, HEAD, BRAIN, ghost, pee } from './figs.js?v=390f267e';
+import { split, bslab, LOBE } from './figs6.js?v=390f267e';
+import { D, pl } from './figs10.js?v=390f267e';
 const { sin, cos, PI, max, min, abs, exp, hypot, floor } = Math;
 const at = (p, u) => { const k = max(0, min(1, u)) * (p.length - 1), j = min(p.length - 2, floor(k)), f = k - j; return [0, 1, 2].map(a => p[j][a] + (p[j + 1][a] - p[j][a]) * f); };
 const flow = (K, to, p, n, c, r, v = .16, o = {}) => K.swarm(n, 'ball', c, (i, t) => { const u = (i / n + t * v) % 1; return at(p, u).concat(r * pl(u, 12, 12)); }, { ro: 46, glow: .4, ...o }, to);

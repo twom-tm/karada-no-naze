@@ -1,6 +1,6 @@
 // 血管の3Dの場面。micro-lay.json（1本ずつに分けた動脈 a_… と静脈 v_…）を使う
-import { C } from './fig.js?v=be92b153';
-import { b, need, rs } from './figs.js?v=be92b153';
+import { C } from './fig.js?v=390f267e';
+import { b, need, rs } from './figs.js?v=390f267e';
 const { sin, cos, PI, max, min, abs, exp, floor } = Math, vs = f => need({ m: ['lay'] }, b(f)), L = x => x > 0;
 // 血液の流れ。p の点を順にたどる
 const flow = (K, g, p, n, c, r, v = .16, o = {}) => K.swarm(n, 'ball', c, (i, t) => { const u = (i / n + t * v) % 1, k = u * (p.length - 1), j = min(p.length - 2, floor(k)), f = k - j; return [0, 1, 2].map(a => p[j][a] + (p[j + 1][a] - p[j][a]) * f).concat(r * min(1, 12 * u, 12 * (1 - u))); }, { ro: 46, glow: .4, ...o }, g);

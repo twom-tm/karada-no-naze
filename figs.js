@@ -1,5 +1,5 @@
 // 用語134語の3Dの場面。b() で包んだものは、人体のデータを使う
-import { C, merge, MOL, PRO, M4, aim, rod, tinyS, midS, lumpy, aux, nz, once, paint } from './fig.js?v=be92b153';
+import { C, merge, MOL, PRO, M4, aim, rod, tinyS, midS, lumpy, aux, nz, once, paint } from './fig.js?v=390f267e';
 const { sin, cos, PI, max, min, abs, exp, hypot, floor } = Math, b = f => (f.b = 1, f), deg = PI / 180;
 
 /* ---------- くり返し使う形（国試コーナーの figs2.js でも使う） ---------- */

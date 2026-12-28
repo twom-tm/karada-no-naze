@@ -1,6 +1,6 @@
 // 過去問コーナーの解説で使う3Dの場面
-import { C, PRO, merge, aux, lumpy, once, nz } from './fig.js?v=be92b153';
-import { b, pose, need, LIE, stage, rs, HEAD, gwall, stroma } from './figs.js?v=be92b153';
+import { C, PRO, merge, aux, lumpy, once, nz } from './fig.js?v=390f267e';
+import { b, pose, need, LIE, stage, rs, HEAD, gwall, stroma } from './figs.js?v=390f267e';
 const { sin, cos, PI, max, min, abs, exp, hypot, floor } = Math;
 
 // 体の表面にそった、うすい服や手袋を作る。f は「残す所で正」になる式（単位 m）
